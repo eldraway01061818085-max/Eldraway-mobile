@@ -227,6 +227,26 @@
     .roomStatus { margin:0; color:#cbd5e1; font-size:11px; line-height:1.6; }
     @media(max-width:650px) { .roomLobbyGrid { grid-template-columns:1fr; grid-template-rows:auto auto; } .roomMapChoices { grid-template-columns:repeat(4,minmax(0,1fr)); } .roomPlayerList { max-height:15vh; } #createRoomPanel { overflow:auto; } }
 
+    /* صفحة البحث عن غرف LAN */
+    .lanSearchPanel { align-items:stretch; justify-content:flex-start; gap:14px; padding:clamp(14px,2.5vw,28px); }
+    .lanSearchHead { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .lanRefreshBtn { display:flex; align-items:center; gap:8px; border:1px solid #fde68a; border-radius:12px; padding:11px 17px; color:#111827; background:linear-gradient(110deg,#facc15,#f59e0b); font-weight:1000; font-size:clamp(12px,1.7vw,16px); box-shadow:0 0 18px #f59e0b55,0 5px 16px #0008; cursor:pointer; touch-action:manipulation; }
+    .lanRefreshBtn span { font-size:1.6em; line-height:.7; }
+    .lanRoomsCard { width:100%; flex:1; min-height:0; overflow:auto; border:1px solid rgba(251,191,36,.55); border-radius:15px; background:rgba(7,15,29,.9); box-shadow:0 14px 36px #0007; }
+    .lanRoomsHeader,.lanRoomRow { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(110px,.9fr) minmax(130px,.9fr); align-items:center; gap:10px; padding:13px clamp(10px,2vw,22px); direction:ltr; text-align:left; }
+    .lanRoomsHeader { position:sticky; top:0; z-index:1; color:#fbbf24; background:#172338; border-bottom:1px solid #64748b88; font-weight:1000; font-size:clamp(10px,1.5vw,14px); letter-spacing:.5px; }
+    .lanRoomRow { min-height:62px; border-bottom:1px solid #64748b44; color:#f8fafc; font-size:clamp(11px,1.5vw,14px); }
+    .lanRoomName { direction:rtl; text-align:right; font-weight:900; }
+    .lanRoomMac { color:#cbd5e1; font-size:11px; overflow-wrap:anywhere; }
+    .lanRoomMac small { display:block; margin-top:3px; color:#94a3b8; direction:ltr; text-align:left; }
+    .lanRoomStatus { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#86efac; font-size:12px; }
+    .lanRoomStatus.full { color:#fca5a5; }
+    .lanJoinBtn { border:1px solid #fde68a; border-radius:8px; padding:8px 12px; background:linear-gradient(90deg,#d97706,#fbbf24); color:#111827; font-weight:1000; cursor:pointer; touch-action:manipulation; }
+    .lanJoinBtn:disabled { opacity:.45; cursor:not-allowed; }
+    .lanRoomsEmpty { padding:30px 12px; text-align:center; color:#cbd5e1; font-size:14px; direction:rtl; }
+    .lanSearchStatus { width:100%; margin:0; color:#cbd5e1; text-align:center; font-size:12px; }
+    @media(max-width:560px) { .lanSearchHead { align-items:flex-start; } .lanRefreshBtn { padding:9px 11px; } .lanRoomsHeader,.lanRoomRow { grid-template-columns:minmax(0,1fr) minmax(90px,.8fr) minmax(115px,.9fr); gap:6px; padding:11px 8px; } .lanRoomStatus { flex-direction:column; align-items:flex-start; } }
+    
     #damageFlash {
       position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
       background: radial-gradient(ellipse at center, transparent 35%, rgba(185, 28, 28, 0.72) 100%);
@@ -504,14 +524,19 @@
         <button type="button" class="flowBack" id="createRoomBackBtn">Back</button>
       </section>
 
-      <section id="joinRoomPanel" class="flowPanel" aria-label="الانضمام إلى غرفة">
-        <div class="flowFormCard">
-          <h2>الانضمام إلى غرفة</h2>
-          <input class="flowInput" id="roomCodeInput" type="text" maxlength="12" placeholder="اكتب كود الغرفة" autocomplete="off" />
-          <p class="flowNote">الانضمام الفعلي سيعمل بعد ربط نظام الغرف الأونلاين.</p>
-          <button type="button" class="flowPrimary" id="joinRoomConfirm">انضمام</button>
+      <section id="joinRoomPanel" class="flowPanel lanSearchPanel" aria-label="البحث عن غرفة على الشبكة المحلية">
+        <div class="lanSearchHead">
+          <h1 class="flowTitle">البحث عن غرفة</h1>
+          <button type="button" class="lanRefreshBtn" id="refreshRoomsBtn"><span aria-hidden="true">⟳</span> اتصال قوي / إعادة البحث</button>
         </div>
-        <button type="button" class="flowBack" id="joinRoomBackBtn">رجوع</button>
+        <div class="lanRoomsCard">
+          <div class="lanRoomsHeader"><span>NAME</span><span>MAC ADDRESS</span><span>حالة الدخول</span></div>
+          <div id="lanRoomsList" class="lanRoomsList" aria-live="polite">
+            <div class="lanRoomsEmpty">اضغط إعادة البحث للعثور على الغرف القريبة على نفس شبكة Wi-Fi.</div>
+          </div>
+        </div>
+        <p id="lanSearchStatus" class="lanSearchStatus">البحث محليًا على شبكة Wi-Fi فقط — لا يحتاج إنترنت خارجي.</p>
+        <button type="button" class="flowBack" id="joinRoomBackBtn">Back</button>
       </section>
 
       <div id="statsModal" role="dialog" aria-modal="true" aria-label="إحصائيات الجولة">
@@ -1493,13 +1518,89 @@
         document.getElementById('roomSelectedMapLabel').textContent = 'الخريطة المختارة: الصحراء';
         showFlowPanel(createRoomPanel);
       });
-      document.getElementById('joinRoomChoice').addEventListener('click', () => showFlowPanel(joinRoomPanel));
+      document.getElementById('joinRoomChoice').addEventListener('click', () => {
+        showFlowPanel(joinRoomPanel);
+        searchLocalRooms();
+      });
       document.getElementById('multiplayerBackBtn').addEventListener('click', () => {
         multiplayerPanel.style.display = 'none';
         document.getElementById('entryLobby').style.display = 'block';
       });
       document.getElementById('createRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
       document.getElementById('joinRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
+      const lanRoomsList = document.getElementById('lanRoomsList');
+      const lanSearchStatus = document.getElementById('lanSearchStatus');
+      let lanSearchBusy = false;
+      async function searchLocalRooms() {
+        if (lanSearchBusy) return;
+        lanSearchBusy = true;
+        document.getElementById('refreshRoomsBtn').disabled = true;
+        lanSearchStatus.textContent = 'جاري البحث عن الغرف على شبكة Wi-Fi...';
+        lanRoomsList.innerHTML = '<div class="lanRoomsEmpty">جاري البحث عن الغرف القريبة...</div>';
+        try {
+          const lan = window.EldrawayLAN;
+          if (!lan || typeof lan.discover !== 'function') {
+            throw new Error('دعم الاتصال المحلي غير موجود في هذه النسخة. افتح اللعبة من نسخة APK المجهزة.');
+          }
+          const result = await lan.discover({ durationMs: 3000 });
+          const rooms = Array.isArray(result?.rooms) ? result.rooms : [];
+          lanRoomsList.innerHTML = '';
+          if (!rooms.length) {
+            lanRoomsList.innerHTML = '<div class="lanRoomsEmpty">لم يتم العثور على غرف. تأكد أن الجهازين على نفس شبكة Wi-Fi ثم اضغط إعادة البحث.</div>';
+          } else {
+            rooms.forEach((room) => {
+              const row = document.createElement('div');
+              row.className = 'lanRoomRow';
+              const name = document.createElement('div');
+              name.className = 'lanRoomName';
+              name.textContent = room.name || 'غرفة بدون اسم';
+              const mac = document.createElement('div');
+              mac.className = 'lanRoomMac';
+              mac.textContent = 'غير متاح من أندرويد';
+              const ip = document.createElement('small');
+              ip.textContent = 'IP: ' + (room.ip || '—');
+              mac.appendChild(ip);
+              const status = document.createElement('div');
+              status.className = 'lanRoomStatus' + (Number(room.players) >= Number(room.maxPlayers || 10) ? ' full' : '');
+              const state = document.createElement('span');
+              const full = Number(room.players) >= Number(room.maxPlayers || 10);
+              state.textContent = full ? 'ممتلئة' : 'متاحة · ' + (room.players || 1) + '/' + (room.maxPlayers || 10);
+              const join = document.createElement('button');
+              join.className = 'lanJoinBtn';
+              join.type = 'button';
+              join.textContent = 'دخول';
+              join.disabled = full;
+              join.addEventListener('click', async () => {
+                join.disabled = true;
+                join.textContent = 'اتصال...';
+                try {
+                  const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
+                  const joined = await lan.joinRoom({ ip: room.ip, playerName });
+                  state.textContent = 'متصل';
+                  join.textContent = 'تم الاتصال';
+                  lanSearchStatus.textContent = 'تم الاتصال بغرفة ' + (joined.roomName || room.name) + ' بنجاح.';
+                } catch (error) {
+                  join.disabled = false;
+                  join.textContent = 'دخول';
+                  lanSearchStatus.textContent = error?.message || 'تعذر الاتصال بالغرفة.';
+                }
+              });
+              status.append(state, join);
+              row.append(name, mac, status);
+              lanRoomsList.appendChild(row);
+            });
+          }
+          lanSearchStatus.textContent = rooms.length ? 'تم العثور على ' + rooms.length + ' غرفة على الشبكة المحلية.' : 'لا توجد غرف ظاهرة حاليًا على الشبكة المحلية.';
+        } catch (error) {
+          lanRoomsList.innerHTML = '<div class="lanRoomsEmpty"></div>';
+          lanRoomsList.firstElementChild.textContent = error?.message || 'تعذر البحث عن الغرف.';
+          lanSearchStatus.textContent = 'تأكد من تشغيل نسخة APK التي تحتوي على دعم LAN.';
+        } finally {
+          lanSearchBusy = false;
+          document.getElementById('refreshRoomsBtn').disabled = false;
+        }
+      }
+      document.getElementById('refreshRoomsBtn').addEventListener('click', searchLocalRooms);
       let roomSelectedMap = 'desert';
       const roomMapNames = { desert:'الصحراء', zombie:'الزومبي', forest:'الغابة', building:'الساحة الكبيرة' };
       document.querySelectorAll('[data-room-map]').forEach((button) => button.addEventListener('click', () => {
@@ -1560,14 +1661,7 @@
         if (mapSelectionContext === 'room') showFlowPanel(createRoomPanel);
         else { document.getElementById('mapSelectPanel').style.display = 'none'; document.getElementById('entryLobby').style.display = 'block'; }
       });
-      document.getElementById('joinRoomConfirm').addEventListener('click', () => {
-        const code = document.getElementById('roomCodeInput').value.trim();
-        if (!code) {
-          alert('اكتب كود الغرفة أولاً.');
-          return;
-        }
-        alert('تم استلام كود الغرفة. الانضمام الأونلاين يحتاج ربط خادم الغرف أولاً.');
-      });
+
       document.getElementById('backLobbyBtn').addEventListener('click', enterLobbyView);
       document.getElementById('respawnBtn').addEventListener('click', resetRound);
       document.getElementById('gameOverRetry').addEventListener('click', () => {
