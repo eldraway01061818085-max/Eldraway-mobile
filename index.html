@@ -89,6 +89,46 @@
     }
     button.optBtn.active { background: #d97706; border-color: #fde68a; color: #111827; }
 
+
+    /* القائمة الرئيسية مطابقة للصورة المرجعية مع مناطق لمس شفافة */
+    #entryLobby {
+      padding: 0 !important; display: block !important; overflow: hidden;
+      background: #111 !important; pointer-events: none;
+    }
+    .menuArtwork { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+    .menuArtwork img {
+      width:100%; height:100%; display:block; object-fit:fill;
+      transform:scale(1.012); transform-origin:center;
+      animation: menuDrift 18s ease-in-out infinite alternate;
+      pointer-events:none;
+    }
+    @keyframes menuDrift { from { transform:scale(1.012) translate3d(0,0,0); } to { transform:scale(1.035) translate3d(-.25%,.15%,0); } }
+    .menuHitAreas { position:absolute; inset:0; pointer-events:none; }
+    .menuHit {
+      position:absolute; display:block; padding:0; margin:0; border:0; border-radius:2.2%;
+      background:transparent; cursor:pointer; pointer-events:auto; touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .menuHit:active { background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 3px rgba(255,255,255,.55); }
+    .menuGear { left:23.2%; top:1.7%; width:5.5%; height:10.3%; }
+    .menuPlay { left:69.7%; top:33.7%; width:29%; height:14.1%; }
+    .menuSolo { left:69.7%; top:49.2%; width:29%; height:11.4%; }
+    .menuSettings { left:69.7%; top:62.0%; width:29%; height:10.5%; }
+    .menuStats { left:69.7%; top:74.1%; width:29%; height:10.5%; }
+    .menuExit { left:69.7%; top:86.0%; width:29%; height:10.6%; }
+    #statsModal {
+      display:none; position:fixed; inset:0; z-index:46; align-items:center; justify-content:center;
+      padding:18px; background:rgba(5,8,14,.78); backdrop-filter:blur(6px); pointer-events:auto;
+    }
+    .statsCard { width:min(420px,94vw); padding:20px; border-radius:16px; color:#fff;
+      background:linear-gradient(145deg,#1e293b,#111827); border:1px solid rgba(251,191,36,.55); }
+    .statsCard p { margin:12px 0; font-size:15px; }
+    .statsCard strong,.statsCard h2 { color:#fbbf24; }
+    .statsCard small { color:#cbd5e1; }
+    @media (orientation:portrait) {
+      .menuArtwork img { object-fit:fill; }
+    }
+
     #damageFlash {
       position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
       background: radial-gradient(ellipse at center, transparent 35%, rgba(185, 28, 28, 0.72) 100%);
@@ -161,25 +201,33 @@
 <body>
   <div id="stageFrame">
     <div id="gameViewport">
-      <div id="entryLobby">
-        <div class="lobbyTop">
-          <div>
-            <div class="lwBadge">LOCAL WARFARE STYLE • TACTICAL SOLDIER ANIM</div>
-            <h1 class="lwTitle">ELDRAWAY <span>WARFARE</span></h1>
-          </div>
-          <div class="topActions">
-            <div class="pill">المود: <strong id="lobbyModeName">المواجهة العسكرية</strong></div>
-            <button type="button" class="hudBtn" id="openSettingsBtn">الإعدادات</button>
-          </div>
+      <div id="entryLobby" aria-label="القائمة الرئيسية">
+        <div class="menuArtwork" aria-hidden="true">
+          <img src="assets/menu-main.png" alt="" draggable="false" />
         </div>
+        <div class="menuHitAreas" aria-label="أزرار القائمة الرئيسية">
+          <button type="button" class="menuHit menuGear" id="openSettingsBtn" aria-label="الإعدادات"></button>
+          <button type="button" class="menuHit menuPlay" id="playNowBtn" aria-label="العب مباراة"></button>
+          <button type="button" class="menuHit menuSolo" id="soloPlayBtn" aria-label="العب فردي"></button>
+          <button type="button" class="menuHit menuSettings" id="menuSettingsBtn" aria-label="الإعدادات"></button>
+          <button type="button" class="menuHit menuStats" id="openStatsBtn" aria-label="الإحصائيات"></button>
+          <button type="button" class="menuHit menuExit" id="exitGameBtn" aria-label="خروج"></button>
+        </div>
+        <span id="lobbyModeName" hidden>المواجهة العسكرية</span>
+        <div id="modeDock" hidden>
+          <button class="modeTab active" data-mode="warfare" type="button">المواجهة العسكرية</button>
+          <button class="modeTab" data-mode="openworld" type="button">العالم والمركبات</button>
+          <button class="modeTab" data-mode="zombie" type="button">بقاء الزومبي</button>
+        </div>
+      </div>
 
-        <div class="lobbyBottom">
-          <div class="modeDock" id="modeDock">
-            <button type="button" class="modeTab active" data-mode="warfare">المواجهة العسكرية</button>
-            <button type="button" class="modeTab" data-mode="openworld">العالم والمركبات</button>
-            <button type="button" class="modeTab" data-mode="zombie">بقاء الزومبي</button>
-          </div>
-          <button type="button" class="playNowBtn" id="playNowBtn">بدء القتال</button>
+      <div id="statsModal" role="dialog" aria-modal="true" aria-label="إحصائيات الجولة">
+        <div class="statsCard">
+          <div class="modalHead"><h2>إحصائيات الجولة</h2><button type="button" class="hudBtn" id="closeStatsBtn">إغلاق</button></div>
+          <p>النقاط: <strong id="statsScore">0</strong></p>
+          <p>الصحة: <strong id="statsHp">100</strong></p>
+          <p>نمط اللعب: <strong id="statsMode">المواجهة العسكرية</strong></p>
+          <small>الإحصائيات المعروضة تخص الجولة الحالية.</small>
         </div>
       </div>
 
@@ -830,6 +878,28 @@
       document.getElementById('openSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
       document.getElementById('hudSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
       document.getElementById('closeSettingsBtn').addEventListener('click', () => { modal.style.display = 'none'; });
+      document.getElementById('menuSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
+      const statsModal = document.getElementById('statsModal');
+      function showRoundStats() {
+        document.getElementById('statsScore').textContent = state.score;
+        document.getElementById('statsHp').textContent = Math.max(0, Math.round(state.hp));
+        document.getElementById('statsMode').textContent = modeNames[state.mode];
+        statsModal.style.display = 'flex';
+      }
+      document.getElementById('openStatsBtn').addEventListener('click', showRoundStats);
+      document.getElementById('closeStatsBtn').addEventListener('click', () => { statsModal.style.display = 'none'; });
+      document.getElementById('soloPlayBtn').addEventListener('click', () => {
+        state.mode = 'openworld';
+        syncModeLabels();
+        state.inGame = true;
+        document.getElementById('entryLobby').style.display = 'none';
+        document.getElementById('hud').style.display = 'block';
+        onResize();
+        resetRound();
+      });
+      document.getElementById('exitGameBtn').addEventListener('click', () => {
+        alert('يمكنك إغلاق اللعبة من زر الرجوع أو إغلاق علامة التبويب.');
+      });
 
       const camToggleBtn = document.getElementById('camToggleBtn');
       camToggleBtn.addEventListener('click', () => {
