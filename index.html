@@ -1,16 +1,48 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#08151b"><title>ELDRAWAY MOBILE 3D</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#101a20">
+  <title>ELDRAWAY MOBILE</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div id="loading"><div class="spinner"></div><b>ELDRAWAY MOBILE</b><span>تحميل ساحة الغابة ثلاثية الأبعاد…</span></div>
-<header><div class="logo">E</div><div><b>ELDRAWAY <i>MOBILE</i></b><small>3D ENVIRONMENT TEST · 0.3</small></div><button id="menu">القائمة</button></header>
-<main><div id="view"></div>
-<div class="hud"><div><small>الاستكشاف</small><b id="score">0</b></div><div><small>المنطقة</small><b>غابة الوادي</b></div></div>
-<div class="message" id="message">اسحب عصا التحكم للتحرك — المس علامة الضوء لجمعها</div>
-<div class="controls"><div id="stick" class="stick"><div id="knob" class="knob"></div></div><div class="buttons"><button id="jump">قفز</button><button id="collect">جمع</button></div></div>
-<div id="start" class="start"><section><small>3D SURVIVAL WORLD</small><h1>ELDRAWAY <em>MOBILE</em></h1><p>اختبار بيئة ثلاثية الأبعاد وحركة منظور الشخص الثالث على الهاتف.</p><label>جودة العرض<select id="quality"><option value="low">منخفضة</option><option value="medium" selected>متوسطة</option><option value="high">عالية</option></select></label><button id="play">ابدأ الاستكشاف</button><footer>نسخة تطوير تجريبية — ليست اللعبة النهائية</footer></section></div>
-</main><script type="module" src="game.js"></script></body></html>
+  <div id="loading" class="overlay">
+    <div class="panel">
+      <div class="logo">E<span>M</span></div>
+      <h1>ELDRAWAY MOBILE</h1>
+      <p>جهّز نفسك للاستكشاف وجمع الطاقة</p>
+      <button id="startBtn">ابدأ اللعب</button>
+      <small>نسخة تجريبية ثلاثية الأبعاد للمتصفح</small>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="pill">الطاقة: <b id="score">0 / 10</b></div>
+      <div class="pill">الوقت: <b id="time">00:00</b></div>
+      <button id="pauseBtn" aria-label="إيقاف مؤقت">Ⅱ</button>
+    </div>
+    <div id="message" class="message">اجمع 10 بلورات طاقة وتجنب الكائنات المتجولة</div>
+  </div>
+
+  <div id="touchControls">
+    <div id="joystick"><div id="stick"></div></div>
+    <div class="right-controls">
+      <button id="jumpBtn">قفز</button>
+      <button id="runBtn">ركض</button>
+    </div>
+  </div>
+
+  <div id="endScreen" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle">أحسنت!</h2>
+      <p id="endText"></p>
+      <button id="restartBtn">العب من جديد</button>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
