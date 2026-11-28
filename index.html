@@ -33,10 +33,11 @@
       width: 100% !important; height: 100% !important;
       max-width: none !important; max-height: none !important;
       display: block; margin: 0 !important;
+      z-index: 1 !important; visibility: visible !important; opacity: 1 !important;
     }
 
     #entryLobby {
-      position: absolute; inset: 0; z-index: 30;
+      position: absolute; inset: 0; z-index: 2;
       pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-between;
       padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
@@ -1286,14 +1287,17 @@
         state.thirdPersonView = false;
         document.getElementById('hud').style.display = 'none';
         document.getElementById('entryLobby').style.display = 'flex';
-        camera.position.set(0, 2.3, 21.5);
-        camera.rotation.set(-0.04, 0, 0);
+        camera.position.set(0, 6.2, 27);
+        camera.lookAt(0, 4.2, 0);
         gunGroup.visible = false;
         hero.group.visible = true;
-        hero.group.position.set(-4.2, 0, 15.5);
+        hero.group.position.set(-4.2, 0, 5.2);
         hero.group.rotation.y = 0.42;
-        vehicleGroup.position.set(5.8, 0, 14.2);
+        vehicleGroup.position.set(-9.2, 0, 8.5);
         vehicleGroup.rotation.y = -0.35;
+        lobbySet.visible = true;
+        helicopter.visible = true;
+        windPoints.visible = true;
         spawnEnemies();
         syncModeLabels();
       }
