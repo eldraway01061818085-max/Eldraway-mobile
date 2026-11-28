@@ -247,6 +247,30 @@
     .lanSearchStatus { width:100%; margin:0; color:#cbd5e1; text-align:center; font-size:12px; }
     @media(max-width:560px) { .lanSearchHead { align-items:flex-start; } .lanRefreshBtn { padding:9px 11px; } .lanRoomsHeader,.lanRoomRow { grid-template-columns:minmax(0,1fr) minmax(90px,.8fr) minmax(115px,.9fr); gap:6px; padding:11px 8px; } .lanRoomStatus { flex-direction:column; align-items:flex-start; } }
     
+    /* صفحة انتظار الغرفة المستقلة */
+    .roomSessionPanel { align-items:stretch; justify-content:flex-start; gap:clamp(10px,2vh,18px); padding:clamp(12px,2.5vw,28px); }
+    .roomSessionHead { display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; }
+    .roomSessionHead h1 { margin:0; color:#fbbf24; font-size:clamp(20px,3vw,32px); }
+    .roomSessionTop { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,.72fr); gap:14px; min-height:0; }
+    .roomCodeCard,.roomSessionPlayers,.roomSessionMap,.roomSessionSettings { border:1px solid rgba(251,191,36,.5); border-radius:15px; padding:clamp(12px,2vw,20px); background:rgba(10,18,32,.9); }
+    .roomCodeCard { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:130px; }
+    .roomCodeCard small { color:#cbd5e1; font-size:12px; }
+    .roomCodeCard strong { color:#fde68a; font-size:clamp(28px,5vw,48px); letter-spacing:5px; direction:ltr; margin:5px 0; }
+    .roomSessionPlayers h3,.roomSessionMap h3 { margin:0 0 10px; color:#fde68a; font-size:clamp(15px,2vw,20px); }
+    .roomSessionPlayerList { display:flex; flex-direction:column; gap:7px; max-height:20vh; overflow:auto; }
+    .roomSessionMap { flex:1; min-height:0; }
+    .roomSessionMapName { color:#fff; font-size:clamp(20px,3vw,30px); font-weight:900; text-align:center; padding:clamp(18px,4vh,38px) 10px; border-radius:12px; background:linear-gradient(120deg,#334155,#0f172a); }
+    .roomSessionSettings { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .roomSessionStat { padding:12px; border-radius:10px; background:#1e293b; text-align:center; }
+    .roomSessionStat small { display:block; color:#cbd5e1; margin-bottom:5px; }
+    .roomSessionStat strong { color:#fbbf24; font-size:clamp(18px,2.5vw,25px); }
+    .roomSessionFoot { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; flex-wrap:wrap; }
+    .roomSessionActions { display:flex; gap:8px; }
+    .roomSessionActions button { margin:0; }
+    .roomCodeJoin { display:flex; align-items:center; gap:8px; width:min(560px,100%); }
+    .roomCodeJoin .flowInput { flex:1; min-width:0; text-transform:uppercase; }
+    @media(max-width:650px) { .roomSessionTop { grid-template-columns:1fr; } .roomSessionPlayers { order:-1; } .roomSessionPlayerList { max-height:13vh; } .roomSessionSettings { grid-template-columns:1fr 1fr; } }
+    
     #damageFlash {
       position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
       background: radial-gradient(ellipse at center, transparent 35%, rgba(185, 28, 28, 0.72) 100%);
@@ -530,14 +554,30 @@
           <button type="button" class="lanRefreshBtn" id="refreshRoomsBtn"><span aria-hidden="true">⟳</span> اتصال قوي / إعادة البحث</button>
         </div>
         <div class="lanRoomsCard">
-          <div class="lanRoomsHeader"><span>NAME</span><span>MAC ADDRESS</span><span>حالة الدخول</span></div>
+          <div class="lanRoomsHeader"><span>اسم الغرفة</span><span>IP / عنوان الجهاز</span><span>حالة الدخول</span></div>
           <div id="lanRoomsList" class="lanRoomsList" aria-live="polite">
             <div class="lanRoomsEmpty">اضغط إعادة البحث للعثور على الغرف القريبة على نفس شبكة Wi-Fi.</div>
           </div>
         </div>
+        <div class="roomCodeJoin"><input id="joinRoomCodeInput" class="flowInput" maxlength="6" placeholder="اكتب كود الغرفة" aria-label="كود الغرفة"><button type="button" class="flowPrimary" id="joinByCodeBtn">دخول بالكود</button></div>
         <p id="lanSearchStatus" class="lanSearchStatus">البحث محليًا على شبكة Wi-Fi فقط — لا يحتاج إنترنت خارجي.</p>
         <button type="button" class="flowBack" id="joinRoomBackBtn">Back</button>
       </section>
+      
+      <section id="roomLobbyPanel" class="flowPanel roomSessionPanel" aria-label="صفحة انتظار الغرفة">
+        <div class="roomSessionHead"><h1>غرفة انتظار المباراة</h1><span class="lwBadge" id="roomSessionRole">غرفة محلية</span></div>
+        <div class="roomSessionTop">
+          <div class="roomCodeCard"><small>كود الغرفة — اكتبه للانضمام</small><strong id="activeRoomCode">------</strong><small id="activeRoomIp">عنوان الشبكة: —</small></div>
+          <aside class="roomSessionPlayers"><h3>اللاعبون داخل الغرفة</h3><div class="roomSessionPlayerList" id="activeRoomPlayers"></div></aside>
+        </div>
+        <div class="roomSessionMap"><h3>الخريطة المختارة</h3><div class="roomSessionMapName" id="activeRoomMap">الصحراء</div></div>
+        <div class="roomSessionSettings">
+          <div class="roomSessionStat"><small>عدد اللاعبين</small><strong id="activeRoomPlayerCount">1 / 4</strong></div>
+          <div class="roomSessionStat"><small>عدد البوتات</small><strong id="activeRoomBotCount">2</strong></div>
+        </div>
+        <div class="roomSessionFoot"><p class="roomStatus" id="roomSessionStatus">في انتظار انضمام اللاعبين على نفس شبكة Wi-Fi.</p><div class="roomSessionActions"><button type="button" class="flowBack" id="leaveRoomBtn">مغادرة الغرفة</button><button type="button" class="flowPrimary" id="sessionStartBtn">بدء المباراة</button></div></div>
+      </section>
+
 
       <div id="statsModal" role="dialog" aria-modal="true" aria-label="إحصائيات الجولة">
         <div class="statsCard">
@@ -1495,11 +1535,13 @@
       const multiplayerPanel = document.getElementById('multiplayerPanel');
       const createRoomPanel = document.getElementById('createRoomPanel');
       const joinRoomPanel = document.getElementById('joinRoomPanel');
+      const roomLobbyPanel = document.getElementById('roomLobbyPanel');
       function showFlowPanel(panel) {
         document.getElementById('entryLobby').style.display = 'none';
         multiplayerPanel.style.display = 'none';
         createRoomPanel.style.display = 'none';
         joinRoomPanel.style.display = 'none';
+        roomLobbyPanel.style.display = 'none';
         document.getElementById('mapSelectPanel').style.display = 'none';
         panel.style.display = 'flex';
       }
@@ -1578,7 +1620,7 @@
                   const joined = await lan.joinRoom({ ip: room.ip, playerName });
                   state.textContent = 'متصل';
                   join.textContent = 'تم الاتصال';
-                  lanSearchStatus.textContent = 'تم الاتصال بغرفة ' + (joined.roomName || room.name) + ' بنجاح.';
+                  openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'المستضيف',role:'المضيف'},{name:playerName,role:'أنت'}] });
                 } catch (error) {
                   join.disabled = false;
                   join.textContent = 'دخول';
@@ -1601,8 +1643,56 @@
         }
       }
       document.getElementById('refreshRoomsBtn').addEventListener('click', searchLocalRooms);
+
+      document.getElementById('joinByCodeBtn').addEventListener('click', async () => {
+        const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
+        if (!code) { lanSearchStatus.textContent = 'اكتب كود الغرفة أولًا.'; return; }
+        const btn = document.getElementById('joinByCodeBtn'); btn.disabled = true; btn.textContent = 'بحث...';
+        try {
+          const result = await window.EldrawayLAN.discover({durationMs:3000});
+          const room = (result?.rooms || []).find(r => String(r.code || '').toUpperCase() === code);
+          if (!room) throw new Error('لم يتم العثور على هذا الكود. تأكد أنكما على نفس شبكة Wi-Fi.');
+          const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
+          const joined = await window.EldrawayLAN.joinRoom({ip:room.ip,playerName});
+          openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'المستضيف',role:'المضيف'},{name:playerName,role:'أنت'}] });
+        } catch(error) { lanSearchStatus.textContent = error?.message || 'تعذر الدخول بالكود.'; }
+        finally { btn.disabled = false; btn.textContent = 'دخول بالكود'; }
+      });
+      document.getElementById('leaveRoomBtn').addEventListener('click', async () => {
+        try { if (window.EldrawayLAN?.stop) await window.EldrawayLAN.stop(); } catch(e) {}
+        activeRoomInfo = null; lanHosting = false;
+        const createButton = document.getElementById('createRoomConfirm'); createButton.disabled = false; createButton.textContent = 'تأكيد إعدادات الغرفة';
+        showFlowPanel(multiplayerPanel);
+      });
+      document.getElementById('sessionStartBtn').addEventListener('click', () => {
+        document.getElementById('roomSessionStatus').textContent = 'واجهة انتظار الغرفة جاهزة، لكن بدء مباراة متزامنة بين الأجهزة يحتاج استكمال مزامنة اللعب الجماعي.';
+      });
+
       let roomSelectedMap = 'desert';
-      const roomMapNames = { desert:'الصحراء', zombie:'الزومبي', forest:'الغابة', building:'الساحة الكبيرة' };
+      const roomMapNames = { desert:'الصحراء', zombie:'مدينة الزومبي', forest:'الغابة', building:'الساحة الكبيرة' };
+      let activeRoomInfo = null;
+      function renderActiveRoomPlayers(names) {
+        const list = document.getElementById('activeRoomPlayers');
+        list.innerHTML = '';
+        (names || []).forEach((item, index) => {
+          const row = document.createElement('div'); row.className = 'roomPlayerRow' + (index === 0 ? ' owner' : '');
+          const name = document.createElement('span'); name.textContent = item.name;
+          const tag = document.createElement('em'); tag.textContent = item.role;
+          row.append(name, tag); list.appendChild(row);
+        });
+        document.getElementById('activeRoomPlayerCount').textContent = (names || []).length + ' / ' + (activeRoomInfo?.maxPlayers || 4);
+      }
+      function openRoomLobby(info) {
+        activeRoomInfo = info || {};
+        document.getElementById('activeRoomCode').textContent = info.code || 'غير متاح';
+        document.getElementById('activeRoomIp').textContent = 'IP: ' + (info.ip || '—');
+        document.getElementById('activeRoomMap').textContent = roomMapNames[info.map] || info.mapName || 'الصحراء';
+        document.getElementById('activeRoomBotCount').textContent = String(info.bots ?? 0);
+        document.getElementById('roomSessionRole').textContent = info.isHost ? 'أنت المستضيف' : 'لاعب منضم';
+        renderActiveRoomPlayers(info.roster || []);
+        document.getElementById('roomSessionStatus').textContent = info.isHost ? 'الغرفة مفتوحة. انتظر انضمام اللاعبين.' : 'اتصلت بالغرفة بنجاح.';
+        showFlowPanel(roomLobbyPanel);
+      }
       document.querySelectorAll('[data-room-map]').forEach((button) => button.addEventListener('click', () => {
         roomSelectedMap = button.dataset.roomMap;
         document.querySelectorAll('[data-room-map]').forEach((b) => b.classList.toggle('selected', b === button));
@@ -1647,11 +1737,12 @@
           const info = await window.EldrawayLAN.startHost({
             roomName: 'غرفة ' + playerName,
             map: roomSelectedMap,
-            maxPlayers: maxPlayers
+            maxPlayers: maxPlayers,
+            playerName: playerName
           });
           lanHosting = true;
-          status.textContent = 'الغرفة مفتوحة على نفس شبكة Wi-Fi — كود: ' + info.code + ' — IP: ' + info.ip + ' — الحد الأقصى: ' + info.maxPlayers + '. البوتات إعداد محلي فقط حاليًا.';
           button.textContent = 'الغرفة تعمل';
+          openRoomLobby({ ...info, isHost:true, map:roomSelectedMap, bots:bots, roster:[{name:playerName,role:'المضيف'}] });
         } catch (error) {
           status.textContent = error?.message || 'تعذر إنشاء الغرفة المحلية.';
           button.disabled = false;
@@ -1668,10 +1759,17 @@
           row.append(name, tag); list.appendChild(row);
           const status = document.querySelector('#createRoomPanel .roomStatus');
           status.textContent = 'انضم لاعب جديد. عدد اللاعبين المتصلين: ' + (event.players || list.children.length);
+          if (activeRoomInfo?.isHost) {
+            const roster = activeRoomInfo.roster || [];
+            if (!roster.some(p => p.name === (event.name || 'لاعب جديد'))) roster.push({name:event.name || 'لاعب جديد',role:'متصل'});
+            activeRoomInfo.roster = roster;
+            renderActiveRoomPlayers(roster);
+          }
         });
         window.EldrawayLAN.addListener('playerLeft', (event) => {
           const status = document.querySelector('#createRoomPanel .roomStatus');
           status.textContent = 'غادر لاعب. عدد اللاعبين المتصلين: ' + (event.players || '—');
+          if (activeRoomInfo?.isHost) { activeRoomInfo.roster = (activeRoomInfo.roster || []).slice(0, Math.max(1, Number(event.players || 1))); renderActiveRoomPlayers(activeRoomInfo.roster); }
         });
       }
       document.querySelectorAll('.mapChoice').forEach((button) => {
