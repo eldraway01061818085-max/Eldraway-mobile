@@ -412,6 +412,34 @@
     .mapChoice small { display:block; padding:3px 6px 0; color:#cbd5e1; font-size:11px; }
     .mapSelectActions { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
     @media(max-width:680px) { .mapChoices { grid-template-columns:repeat(2,minmax(0,1fr)); } .mapThumb { height:clamp(85px,17vh,125px); } }
+  
+    /* Reference Lobby layout for room creation */
+    #createRoomPanel.roomReferenceLobby{display:none;position:absolute;inset:0;padding:2.2vh 2.4vw;overflow:hidden;background:#303030;color:#f7f7f7;direction:ltr;flex-direction:row;align-items:stretch;justify-content:space-between;gap:1.5vw;font-family:Tahoma,Arial,sans-serif}
+    .refLobbyLeft{width:31%;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:1.5vh}
+    .refSettingRow{min-height:7vh;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,15px);color:#e5e5e5;font-size:clamp(12px,1.55vw,22px);text-align:center}
+    .refSettingRow>span:not(.refSettingName){min-width:0;flex:1}
+    .refArrow{flex:0 0 auto;width:clamp(30px,3.8vw,56px);height:clamp(30px,3.8vw,56px);border:3px solid #f5f5f5;border-radius:50%;color:#fff;background:transparent;font-size:clamp(22px,3vw,38px);line-height:1;cursor:pointer;touch-action:manipulation}
+    .refMapPreview{width:min(88%,420px);height:clamp(90px,25vh,185px);margin:1vh auto;overflow:hidden;background:#444}
+    .refMapPreview .mapThumb{display:block;width:100%;height:100%;border-radius:0}
+    .refValueRow{min-height:7vh;gap:clamp(3px,.7vw,10px);white-space:nowrap}
+    .refValueRow strong{min-width:20px;font-size:clamp(16px,2vw,27px);font-weight:400}
+    .refSettingName{color:#ddd;font-size:clamp(11px,1.45vw,19px)}
+    .refHiddenSettings{display:none}
+    .refLobbyLeft .roomStatus{margin:auto 0 0;min-height:25px;color:#cbd5e1;font-size:clamp(8px,.9vw,12px);line-height:1.5;text-align:left}
+    .refClose{width:min(70%,230px);min-height:7vh;border:0;border-radius:3px;background:#7895b1;color:#fff;font-size:clamp(13px,1.8vw,23px);font-weight:500}
+    .refLobbyCenter{width:34%;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}
+    .refLobbyCenter h1{margin:-2.2vh 0 0;font-size:clamp(25px,4vw,48px);line-height:1.2;font-weight:400;color:#f5f5f5}
+    .refRoomCode{margin-top:1vh;font-size:clamp(17px,2.5vw,32px);font-weight:400;color:#fff;letter-spacing:1px}
+    .refLobbyCenter small{color:#cbd5e1;font-size:clamp(8px,.95vw,12px);margin-top:4px}
+    .refStart{margin-top:auto;margin-bottom:2vh;width:min(78%,330px);min-height:11vh;border-radius:3px;background:linear-gradient(100deg,#08bd75,#25cbb2);color:#fff;font-size:clamp(24px,4vw,48px);font-weight:500}
+    .refLobbyRight{width:32%;min-width:0;padding-top:8vh}
+    .refLobbyRight h2{margin:0 0 3vh;font-size:clamp(17px,2vw,28px);color:#f5f5f5;font-weight:700}
+    .refLobbyRight .roomPlayerList{max-height:66vh;overflow:auto;gap:8px}
+    .refLobbyRight .roomPlayerRow{min-height:7vh;border-radius:0;background:#555;color:#fff;justify-content:center;font-size:clamp(14px,2vw,28px)}
+    .refLobbyRight .roomPlayerRow em{display:none}
+    @media(max-height:430px){#createRoomPanel.roomReferenceLobby{padding-top:1vh;padding-bottom:1vh}.refLobbyLeft{gap:.5vh}.refSettingRow{min-height:6vh}.refMapPreview{height:19vh;margin:.4vh auto}.refLobbyRight{padding-top:5vh}.refLobbyCenter h1{margin-top:-1vh}}
+    @media(max-width:560px){.refSettingRow{gap:3px}.refArrow{width:28px;height:28px;border-width:2px;font-size:21px}.refMapPreview{width:95%}.refLobbyLeft{width:34%}.refLobbyCenter{width:32%}.refLobbyRight{width:30%}}
+
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -523,33 +551,22 @@
         <button type="button" class="flowBack" id="multiplayerBackBtn">رجوع</button>
       </section>
 
-      <section id="createRoomPanel" class="flowPanel" aria-label="غرفة انتظار المباراة">
-        <div class="roomLobbyHead"><h1 class="roomLobbyTitle">غرفة انتظار المباراة</h1><span class="lwBadge">غرفة جديدة</span></div>
-        <div class="roomLobbyGrid">
-          <div class="roomMapBox">
-            <h3>اختر الخريطة</h3>
-            <div class="roomMapChoices" id="roomMapChoices">
-              <button type="button" class="mapChoice selected" data-room-map="desert"><span class="mapThumb desert"></span><strong>الصحراء</strong></button>
-              <button type="button" class="mapChoice" data-room-map="zombie"><span class="mapThumb zombie"></span><strong>الزومبي</strong></button>
-              <button type="button" class="mapChoice" data-room-map="forest"><span class="mapThumb forest"></span><strong>الغابة</strong></button>
-              <button type="button" class="mapChoice" data-room-map="building"><span class="mapThumb building"></span><strong>الساحة الكبيرة</strong></button>
-            </div>
-            <p class="flowNote" id="roomSelectedMapLabel">الخريطة المختارة: الصحراء</p>
-          </div>
-          <div class="roomPlayersBox">
-            <h3>اللاعبون داخل الغرفة</h3>
-            <div class="roomPlayerList" id="roomPlayerList"><div class="roomPlayerRow owner"><span id="roomOwnerName">أنت</span><em>المضيف</em></div></div>
-            <div class="roomSettings">
-              <label>الحد الأقصى للاعبين<select id="roomMaxPlayers"><option value="2">2 لاعبين</option><option value="4" selected>4 لاعبين</option><option value="6">6 لاعبين</option><option value="8">8 لاعبين</option><option value="10">10 لاعبين</option><option value="12">12 لاعبًا</option></select></label>
-              <label>عدد البوتات<select id="roomBotCount"><option value="0">بدون بوتات</option><option value="1">1 بوت</option><option value="2" selected>2 بوت</option><option value="3">3 بوتات</option><option value="4">4 بوتات</option><option value="6">6 بوتات</option><option value="8">8 بوتات</option></select></label>
-            </div>
-          </div>
+      <section id="createRoomPanel" class="flowPanel roomReferenceLobby" aria-label="غرفة انتظار المباراة">
+        <div class="refLobbyLeft">
+          <div class="refSettingRow"><button type="button" class="refArrow" id="roomModePrev">‹</button><span id="roomGameMode">Death Match</span><button type="button" class="refArrow" id="roomModeNext">›</button></div>
+          <div class="refSettingRow"><button type="button" class="refArrow" id="roomMapPrev">‹</button><span id="roomSelectedMapLabel">الصحراء</span><button type="button" class="refArrow" id="roomMapNext">›</button></div>
+          <div class="refMapPreview"><span class="mapThumb desert" id="roomMapPreview"></span></div>
+          <div class="refSettingRow refValueRow"><span class="refSettingName">BOTS:</span><button type="button" class="refArrow" id="roomBotsPrev">‹</button><strong id="roomBotsValue">2</strong><button type="button" class="refArrow" id="roomBotsNext">›</button><button type="button" class="refArrow" id="roomDifficultyPrev">‹</button><span id="roomDifficulty">NORMAL</span><button type="button" class="refArrow" id="roomDifficultyNext">›</button></div>
+          <div class="refSettingRow refValueRow"><span class="refSettingName">MATCH TIME:</span><button type="button" class="refArrow" id="roomTimePrev">‹</button><strong id="roomMatchTime">5</strong><button type="button" class="refArrow" id="roomTimeNext">›</button></div>
+          <div class="refHiddenSettings"><select id="roomMaxPlayers"><option value="2">2</option><option value="4" selected>4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option></select><select id="roomBotCount"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></div>
+          <p class="roomStatus">اضغط START لإنشاء الغرفة على شبكة Wi-Fi المحلية.</p>
+          <button type="button" class="flowBack refClose" id="createRoomBackBtn">CLOSE</button>
         </div>
-        <div class="roomFoot"><p class="roomStatus">قائمة اللاعبين الفعليين تحتاج تشغيل خدمة غرف أونلاين؛ حاليًا تظهر بيانات المضيف وإعدادات الغرفة محليًا.</p><button type="button" class="flowPrimary" id="createRoomConfirm">تأكيد إعدادات الغرفة</button></div>
-        <button type="button" class="flowBack" id="createRoomBackBtn">Back</button>
+        <div class="refLobbyCenter"><h1>LOBBY</h1><strong class="refRoomCode" id="roomLobbyCode">------</strong><small id="roomLobbyIp">بانتظار إنشاء الغرفة</small><button type="button" class="flowPrimary refStart" id="createRoomConfirm">START</button></div>
+        <div class="refLobbyRight"><h2>Players:</h2><div class="roomPlayerList" id="roomPlayerList"><div class="roomPlayerRow owner"><span id="roomOwnerName">أنت</span><em>HOST</em></div></div></div>
       </section>
 
-      <section id="joinRoomPanel" class="flowPanel lanSearchPanel" aria-label="البحث عن غرفة على الشبكة المحلية">
+            <section id="joinRoomPanel" class="flowPanel lanSearchPanel" aria-label="البحث عن غرفة على الشبكة المحلية">
         <div class="lanSearchHead">
           <h1 class="flowTitle">البحث عن غرفة</h1>
           <button type="button" class="lanRefreshBtn" id="refreshRoomsBtn"><span aria-hidden="true">⟳</span> اتصال قوي / إعادة البحث</button>
@@ -1556,7 +1573,11 @@
         document.getElementById('roomPlayerList').innerHTML = '<div class="roomPlayerRow owner"><span></span><em>المضيف</em></div>';
         document.querySelector('#roomPlayerList .roomPlayerRow span').textContent = playerName;
         document.getElementById('roomBotCount').value = '2';
+        document.getElementById('roomBotsValue').textContent = '2';
         document.getElementById('roomMaxPlayers').value = '4';
+        document.getElementById('roomLobbyCode').textContent = '------';
+        document.getElementById('roomLobbyIp').textContent = 'بانتظار إنشاء الغرفة';
+        updateRoomMapUI();
         document.querySelectorAll('[data-room-map]').forEach((b) => b.classList.toggle('selected', b.dataset.roomMap === 'desert'));
         document.getElementById('roomSelectedMapLabel').textContent = 'الخريطة المختارة: الصحراء';
         showFlowPanel(createRoomPanel);
@@ -1692,19 +1713,35 @@
         document.getElementById('roomSessionRole').textContent = info.isHost ? 'أنت المستضيف' : 'لاعب منضم';
         renderActiveRoomPlayers(info.roster || []);
         document.getElementById('roomSessionStatus').textContent = info.isHost ? 'الغرفة مفتوحة. انتظر انضمام اللاعبين.' : 'اتصلت بالغرفة بنجاح.';
-        showFlowPanel(roomLobbyPanel);
+        if(info.isHost){document.getElementById('roomLobbyCode').textContent=info.code||'------';document.getElementById('roomLobbyIp').textContent=info.ip?'LAN: '+info.ip:'الغرفة المحلية جاهزة';document.querySelector('#createRoomPanel .roomStatus').textContent='الغرفة مفتوحة. شارك الكود مع أصدقائك على نفس شبكة Wi-Fi.';renderCreateRoomPlayers(info.roster||[]);showFlowPanel(createRoomPanel);}else showFlowPanel(roomLobbyPanel);
       }
-      document.querySelectorAll('[data-room-map]').forEach((button) => button.addEventListener('click', () => {
-        roomSelectedMap = button.dataset.roomMap;
-        document.querySelectorAll('[data-room-map]').forEach((b) => b.classList.toggle('selected', b === button));
-        document.getElementById('roomSelectedMapLabel').textContent = 'الخريطة المختارة: ' + roomMapNames[roomSelectedMap];
-      }));
+      const roomMapOrder=['desert','zombie','forest','building'];
+      const roomModes=['Death Match','Team Match','Survival'];
+      const roomDifficulties=['EASY','NORMAL','HARD'];
+      const roomTimes=[5,10,15,20];
+      let roomModeIndex=0,roomDifficultyIndex=1,roomTimeIndex=0;
+      function updateRoomMapUI(){document.getElementById('roomSelectedMapLabel').textContent=roomMapNames[roomSelectedMap]||'الصحراء';document.getElementById('roomMapPreview').className='mapThumb '+roomSelectedMap;}
+      function renderCreateRoomPlayers(names){const list=document.getElementById('roomPlayerList');list.innerHTML='';(names||[]).forEach((item,index)=>{const row=document.createElement('div');row.className='roomPlayerRow'+(index===0?' owner':'');const name=document.createElement('span');name.textContent=item.name;const tag=document.createElement('em');tag.textContent=item.role;row.append(name,tag);list.appendChild(row);});}
+      document.getElementById('roomMapPrev').addEventListener('click',()=>{const i=roomMapOrder.indexOf(roomSelectedMap);roomSelectedMap=roomMapOrder[(i+roomMapOrder.length-1)%roomMapOrder.length];updateRoomMapUI();});
+      document.getElementById('roomMapNext').addEventListener('click',()=>{const i=roomMapOrder.indexOf(roomSelectedMap);roomSelectedMap=roomMapOrder[(i+1)%roomMapOrder.length];updateRoomMapUI();});
+      document.getElementById('roomModePrev').addEventListener('click',()=>{roomModeIndex=(roomModeIndex+roomModes.length-1)%roomModes.length;document.getElementById('roomGameMode').textContent=roomModes[roomModeIndex];});
+      document.getElementById('roomModeNext').addEventListener('click',()=>{roomModeIndex=(roomModeIndex+1)%roomModes.length;document.getElementById('roomGameMode').textContent=roomModes[roomModeIndex];});
+      document.getElementById('roomDifficultyPrev').addEventListener('click',()=>{roomDifficultyIndex=(roomDifficultyIndex+roomDifficulties.length-1)%roomDifficulties.length;document.getElementById('roomDifficulty').textContent=roomDifficulties[roomDifficultyIndex];});
+      document.getElementById('roomDifficultyNext').addEventListener('click',()=>{roomDifficultyIndex=(roomDifficultyIndex+1)%roomDifficulties.length;document.getElementById('roomDifficulty').textContent=roomDifficulties[roomDifficultyIndex];});
+      function setRoomBots(value){const n=Math.max(0,Math.min(8,value));document.getElementById('roomBotCount').value=String(n);document.getElementById('roomBotsValue').textContent=String(n);document.getElementById('roomBotCount').dispatchEvent(new Event('change'));}
+      document.getElementById('roomBotsPrev').addEventListener('click',()=>setRoomBots(Number(document.getElementById('roomBotCount').value)-1));
+      document.getElementById('roomBotsNext').addEventListener('click',()=>setRoomBots(Number(document.getElementById('roomBotCount').value)+1));
+      function setRoomTime(value){roomTimeIndex=(value+roomTimes.length)%roomTimes.length;document.getElementById('roomMatchTime').textContent=String(roomTimes[roomTimeIndex]);}
+      document.getElementById('roomTimePrev').addEventListener('click',()=>setRoomTime(roomTimeIndex-1));
+      document.getElementById('roomTimeNext').addEventListener('click',()=>setRoomTime(roomTimeIndex+1));
+      updateRoomMapUI();
       document.getElementById('roomBotCount').addEventListener('change', () => {
         const list = document.getElementById('roomPlayerList');
         const ownerName = document.getElementById('roomOwnerName').textContent;
         list.innerHTML = '<div class="roomPlayerRow owner"><span></span><em>المضيف</em></div>';
         list.querySelector('.roomPlayerRow span').textContent = ownerName;
         const bots = Number(document.getElementById('roomBotCount').value);
+        document.getElementById('roomBotsValue').textContent = String(bots);
         for (let i = 1; i <= bots; i++) {
           const row = document.createElement('div');
           row.className = 'roomPlayerRow';
