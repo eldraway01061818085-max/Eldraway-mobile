@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "index.html"
+      - "lan-bridge.js"
+      - "native/**"
       - "menu-main.png"
       - "manifest.webmanifest"
       - "capacitor.config.json"
@@ -42,8 +44,44 @@ jobs:
       - name: Install Capacitor
         run: npm install
 
+      - name: Bundle LAN JavaScript bridge
+        run: npx esbuild lan-bridge.js --bundle --format=iife --outfile=www/lan-bridge.bundle.js
+
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Install native LAN plugin
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/java/com/eldraway/mobilewarfare
+          cp native/LocalLanPlugin.java android/app/src/main/java/com/eldraway/mobilewarfare/LocalLanPlugin.java
+          cat > android/app/src/main/java/com/eldraway/mobilewarfare/MainActivity.java <<'JAVA'
+          package com.eldraway.mobilewarfare;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              registerPlugin(LocalLanPlugin.class);
+              super.onCreate(savedInstanceState);
+            }
+          }
+          JAVA
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          marker = '<application'
+          permissions = [
+              '<uses-permission android:name="android.permission.INTERNET" />',
+              '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
+              '<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />',
+              '<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />'
+          ]
+          for item in permissions:
+              if item not in s: s = s.replace(marker, item + '\n    ' + marker, 1)
+          p.write_text(s)
+          PY
 
       - name: Force landscape orientation
         shell: bash
