@@ -1234,6 +1234,34 @@
         }
       });
 
+      // تدوير شخصية القائمة الرئيسية بالسحب بالإصبع أو بالماوس، دون تحريك الكاميرا.
+      let lobbyDragPointerId = null;
+      let lobbyDragLastX = 0;
+      viewport.addEventListener('pointerdown', (e) => {
+        if (state.inGame || document.getElementById('entryLobby').style.display === 'none') return;
+        if (e.target.closest('button, a, input, #settingsModal, #statsModal, .flowPanel')) return;
+        lobbyDragPointerId = e.pointerId;
+        lobbyDragLastX = e.clientX;
+        if (viewport.setPointerCapture) {
+          try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (lobbyDragPointerId !== e.pointerId || state.inGame) return;
+        const deltaX = e.clientX - lobbyDragLastX;
+        lobbyDragLastX = e.clientX;
+        // السحب يمينًا يلف جسم الجندي يمينًا، والسحب يسارًا يلفه يسارًا.
+        hero.group.rotation.y += deltaX * 0.012;
+      });
+      function stopLobbyDrag(e) {
+        if (lobbyDragPointerId !== null && (!e || e.pointerId === lobbyDragPointerId)) {
+          lobbyDragPointerId = null;
+        }
+      }
+      viewport.addEventListener('pointerup', stopLobbyDrag);
+      viewport.addEventListener('pointercancel', stopLobbyDrag);
+      viewport.addEventListener('lostpointercapture', stopLobbyDrag);
+
       let yaw = 0, pitch = 0, lookId = null, lastPt = null;
       viewport.addEventListener('touchstart', (e) => {
         if (!state.inGame) return;
