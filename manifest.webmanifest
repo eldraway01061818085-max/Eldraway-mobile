@@ -1,0 +1,10 @@
+{
+  "name": "ELDRAWAY MOBILE",
+  "short_name": "ELDRAWAY",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071522",
+  "theme_color": "#071522",
+  "lang": "ar",
+  "dir": "rtl"
+}
