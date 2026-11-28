@@ -3,69 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#071522">
-  <meta name="description" content="ELDRAWAY MOBILE - نموذج أولي للعبة استكشاف وبقاء على الهاتف">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#07131c">
+  <title>ELDRAWAY MOBILE 3D</title>
   <link rel="stylesheet" href="style.css">
-  <title>ELDRAWAY MOBILE</title>
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand-mark">E</div>
-      <div><div class="brand">ELDRAWAY <span>MOBILE</span></div><small>WEB PROTOTYPE · v0.1</small></div>
-      <div class="status"><i></i> نموذج تجريبي</div>
-    </header>
-
-    <main id="mainMenu" class="menu">
-      <section class="hero">
-        <div class="eyebrow">SURVIVE · EXPLORE · TEAM UP</div>
-        <h1>ابدأ <span>المغامرة</span></h1>
-        <p>استكشف الساحة، تحرك بين العوائق، واجمع نقاط الاستكشاف. دي أول قاعدة قابلة للتطوير للعبة.</p>
-      </section>
-
-      <section class="menu-grid">
-        <button class="main-action" id="startBtn"><b>▶</b><span>ابدأ الاستكشاف</span></button>
-        <div class="setting-card">
-          <label for="mapSelect">الخريطة التجريبية</label>
-          <select id="mapSelect">
-            <option value="forest">الغابة</option>
-            <option value="desert">الصحراء</option>
-            <option value="night">المدينة الليلية</option>
-          </select>
-        </div>
-        <div class="setting-card">
-          <label for="qualitySelect">جودة العرض</label>
-          <select id="qualitySelect">
+  <div id="loading" class="loading"><div class="loader"></div><b>ELDRAWAY MOBILE</b><span>جاري تجهيز العالم ثلاثي الأبعاد...</span></div>
+  <header class="topbar">
+    <div class="logo">E</div>
+    <div class="brand"><b>ELDRAWAY <em>MOBILE</em></b><small>3D WEB PROTOTYPE · v0.2</small></div>
+    <button id="menuBtn" class="menu-btn">القائمة</button>
+  </header>
+  <main id="gameRoot">
+    <div id="viewport"></div>
+    <div class="hud">
+      <div class="hud-card"><small>نقاط الاستكشاف</small><b id="score">0</b></div>
+      <div class="hud-card"><small>المنطقة</small><b>الغابة القديمة</b></div>
+    </div>
+    <div id="toast" class="toast">اسحب العصا للتحرك واستكشف المكان</div>
+    <div class="controls">
+      <div id="joystick" class="joystick"><div id="knob" class="knob"></div></div>
+      <div class="actions"><button id="jumpBtn">قفز</button><button id="collectBtn">جمع</button></div>
+    </div>
+    <section id="menu" class="menu">
+      <div class="menu-panel">
+        <div class="eyebrow">3D SURVIVAL WORLD</div>
+        <h1>ELDRAWAY <span>MOBILE</span></h1>
+        <p>نسخة تجريبية ثلاثية الأبعاد للاستكشاف والحركة على الهاتف.</p>
+        <label>جودة الرسومات
+          <select id="quality">
             <option value="low">منخفضة</option>
             <option value="medium" selected>متوسطة</option>
             <option value="high">عالية</option>
           </select>
-        </div>
-      </section>
-      <div class="notice">ملاحظة: هذا إصدار تأسيسي تجريبي، وليس لعبة 3D مكتملة أو نسخة أونلاين مختبرة.</div>
-    </main>
-
-    <section id="gameScreen" class="game-screen hidden">
-      <canvas id="world" aria-label="ساحة الاستكشاف"></canvas>
-      <div class="hud">
-        <div class="hud-chip"><small>النمط</small><b>استكشاف فردي</b></div>
-        <div class="hud-chip"><small>نقاط الاستكشاف</small><b id="score">0</b></div>
-        <button id="exitBtn" class="exit-btn">القائمة</button>
+        </label>
+        <button id="playBtn" class="play">ابدأ اللعب</button>
+        <small class="disclaimer">نموذج 3D أولي — يحتاج اتصال إنترنت لتحميل مكتبة العرض.</small>
       </div>
-      <div class="map-tag" id="mapTag">الغابة</div>
-      <div class="touch-ui">
-        <div id="joystick" class="joystick"><div id="stickKnob" class="stick-knob"></div></div>
-        <div class="touch-actions">
-          <button id="jumpBtn">قفز</button>
-          <button id="interactBtn">جمع</button>
-        </div>
-      </div>
-      <div class="hint" id="hint">حرّك العصا للتنقل واجمع الشارات المضيئة</div>
     </section>
-
-    <footer>ELDRAWAY MOBILE · مشروع قيد التطوير</footer>
-  </div>
-  <script src="game.js"></script>
+  </main>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
