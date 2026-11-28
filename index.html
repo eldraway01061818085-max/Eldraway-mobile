@@ -2,159 +2,224 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ELDRAWAY MOBILE WARFARE — Playable Build</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ELDRAWAY MOBILE WARFARE</title>
   <style>
     * { box-sizing: border-box; touch-action: none; user-select: none; -webkit-user-select: none; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #070b10; color: #f8fafc;
+      margin: 0; padding: 0; width: 100vw; height: 100vh;
+      overflow: hidden; background: #1c1917; color: #f8fafc;
       font-family: Tahoma, Arial, sans-serif;
     }
-    #stageFrame {
-      position: relative; width: 100vw; height: 100vh;
-      display: flex; align-items: center; justify-content: center; background: #070b10;
-    }
-    #gameViewport {
-      position: relative; width: 1280px; height: 720px;
-      transform-origin: center center; overflow: hidden;
-      background: #60a5fa; box-shadow: 0 0 50px rgba(0,0,0,0.85);
-    }
-    #mainMenu {
+    #stageFrame { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; }
+    #gameViewport { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #gameViewport canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+
+    /* واجهة دخول خارجية مستوحاة من Local Warfare تسمح برؤية الصحراء والشخصية والمركبة بوضوح */
+    #entryLobby {
       position: absolute; inset: 0; z-index: 30;
-      background: linear-gradient(125deg, rgba(8,13,20,0.92), rgba(19,31,45,0.84));
-      display: flex; flex-direction: column; justify-content: space-between; padding: 24px 32px;
+      pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+      background: radial-gradient(circle at 68% 45%, rgba(0,0,0,0) 22%, rgba(12,10,9,0.58) 100%);
     }
-    .headerRow { display: flex; justify-content: space-between; align-items: center; }
-    .brandTitle { margin: 0; font-size: 30px; color: #fbbf24; letter-spacing: 1px; }
-    .brandSub { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .card {
-      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 12px; padding: 14px;
+    .lobbyTop {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      pointer-events: auto;
     }
-    .card h3 { margin: 0 0 8px; font-size: 15px; color: #f59e0b; }
-    .btnGroup { display: flex; gap: 6px; flex-wrap: wrap; }
-    button {
-      cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
-      background: #1e293b; color: #f8fafc; padding: 8px 11px; font-size: 12px; font-weight: bold;
+    .lwBadge {
+      display: inline-block; font-size: 11px; font-weight: bold; letter-spacing: 1px;
+      color: #fde68a; background: rgba(180, 83, 9, 0.75); border: 1px solid rgba(253, 230, 138, 0.45);
+      padding: 3px 9px; border-radius: 5px; margin-bottom: 5px;
     }
-    button.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
-    button.gold.active { background: #d97706; border-color: #fde68a; color: #111827; }
-    button.startBtn {
-      background: linear-gradient(90deg, #d97706, #f59e0b);
-      color: #090d12; border: none; padding: 13px 28px; font-size: 15px; border-radius: 10px;
+    .lwTitle {
+      margin: 0; font-size: clamp(24px, 3.6vw, 40px); font-weight: 900;
+      color: #ffffff; text-shadow: 0 3px 12px rgba(0,0,0,0.85);
+      line-height: 1.08;
     }
-    .footerBar { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-    .noteText { font-size: 12px; color: #94a3b8; max-width: 760px; line-height: 1.45; }
+    .lwTitle span { color: #fbbf24; }
+    .topActions { display: flex; gap: 8px; align-items: center; }
+
+    .lobbyBottom {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      pointer-events: auto; flex-wrap: wrap;
+    }
+    .modeDock {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      background: rgba(12, 10, 9, 0.68); backdrop-filter: blur(4px);
+      padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+    }
+    .modeTab {
+      padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(41, 37, 36, 0.85); color: #f5f5f4; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .modeTab.active {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      color: #111827; border-color: #fef08a;
+    }
+    .playNowBtn {
+      padding: 14px 34px; border-radius: 10px; border: 2px solid #fde68a;
+      background: linear-gradient(90deg, #ea580c, #f59e0b);
+      color: #0c0a09; font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45);
+    }
+
+    /* نافذة الإعدادات المنفصلة */
+    #settingsModal {
+      display: none; position: fixed; inset: 0; z-index: 45;
+      background: rgba(9, 8, 7, 0.78); backdrop-filter: blur(5px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modalBox {
+      width: min(760px, 96vw); max-height: 88vh; overflow-y: auto;
+      background: #1c1917; border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px; padding: 18px 20px; touch-action: pan-y;
+    }
+    .modalHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modalHead h2 { margin: 0; font-size: 18px; color: #fbbf24; }
+    .settingsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .settingsGrid { grid-template-columns: 1fr; } }
+    .sCard {
+      background: #292524; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; padding: 12px;
+    }
+    .sCard h4 { margin: 0 0 8px; font-size: 13px; color: #fde68a; }
+    .btnRow { display: flex; gap: 6px; flex-wrap: wrap; }
+    button.optBtn {
+      cursor: pointer; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2);
+      background: #1c1917; color: #fafaf9; padding: 7px 11px; font-size: 12px; font-weight: bold;
+    }
+    button.optBtn.active { background: #d97706; border-color: #fde68a; color: #111827; }
+
     #hud { position: absolute; inset: 0; z-index: 15; pointer-events: none; display: none; }
     .hudTop {
-      position: absolute; top: 12px; left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      position: absolute; top: max(12px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right));
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 8px; padding: 6px 12px; font-size: 13px;
+      background: rgba(20, 17, 15, 0.82); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 6px 12px; font-size: 12px;
+    }
+    .hudBtn {
+      pointer-events: auto; cursor: pointer; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.24); background: rgba(28,25,23,0.88);
+      color: #fff; padding: 7px 12px; font-size: 12px; font-weight: bold;
     }
     #crosshair {
-      position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
-      margin: -8px 0 0 -8px; border: 2px solid rgba(255,255,255,0.92); border-radius: 50%;
+      position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+      margin: -9px 0 0 -9px; border: 2px solid rgba(255,255,255,0.95); border-radius: 50%;
     }
     #muzzleFlash {
-      position: absolute; top: 50%; left: 50%; width: 42px; height: 42px;
-      margin: -21px 0 0 -21px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,244,180,0.95) 0%, rgba(251,146,60,0.5) 45%, transparent 72%);
+      position: absolute; top: 50%; left: 50%; width: 54px; height: 54px;
+      margin: -27px 0 0 -27px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,250,200,0.98) 0%, rgba(251,146,60,0.55) 45%, transparent 72%);
       opacity: 0; transition: opacity 0.05s;
     }
     #stickZone {
-      position: absolute; bottom: 24px; right: 28px; width: 142px; height: 142px;
-      border-radius: 50%; background: rgba(15,23,42,0.35); border: 2px solid rgba(255,255,255,0.35);
+      position: absolute; bottom: max(22px, env(safe-area-inset-bottom));
+      right: max(24px, env(safe-area-inset-right)); width: 144px; height: 144px;
+      border-radius: 50%; background: rgba(20,17,15,0.38); border: 2px solid rgba(255,255,255,0.42);
       pointer-events: auto;
     }
     #stickKnob {
-      position: absolute; top: 43px; left: 43px; width: 56px; height: 56px;
-      border-radius: 50%; background: rgba(251,191,36,0.9); border: 2px solid #fff;
+      position: absolute; top: 44px; left: 44px; width: 56px; height: 56px;
+      border-radius: 50%; background: rgba(251,191,36,0.94); border: 2px solid #fff;
     }
     #rightControls {
-      position: absolute; bottom: 24px; left: 28px;
+      position: absolute; bottom: max(22px, env(safe-area-inset-bottom));
+      left: max(24px, env(safe-area-inset-left));
       display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
     }
-    .actionCircle { width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 12px; }
-    #fireBtn { width: 84px; height: 84px; background: rgba(220, 38, 38, 0.9); border-color: #fecaca; font-size: 14px; }
-    #vehBtn { display: none; background: rgba(2, 132, 199, 0.9); border-color: #bae6fd; }
-    #menuBackBtn, #respawnBtn { pointer-events: auto; }
+    .actionCircle {
+      width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 12px; font-weight: bold;
+      color: #fff; background: rgba(28,25,23,0.84); border: 1px solid rgba(255,255,255,0.28); cursor: pointer;
+    }
+    #fireBtn { width: 86px; height: 86px; background: rgba(220, 38, 38, 0.94); border-color: #fecaca; font-size: 14px; }
+    #vehBtn { display: none; background: rgba(2, 132, 199, 0.94); border-color: #bae6fd; }
   </style>
 </head>
 <body>
   <div id="stageFrame">
     <div id="gameViewport">
-      <div id="mainMenu">
-        <div class="headerRow">
+      <!-- شاشة بداية خارجية مستوحاة من Local Warfare -->
+      <div id="entryLobby">
+        <div class="lobbyTop">
           <div>
-            <h1 class="brandTitle">ELDRAWAY MOBILE WARFARE</h1>
-            <p class="brandSub">نسخة تشغيل فورية (1280×720) — مودات مستقلة + جرافيك عالٍ + مركبات + زومبي</p>
+            <div class="lwBadge">LOCAL WARFARE INSPIRED • DESERT OPS</div>
+            <h1 class="lwTitle">ELDRAWAY <span>WARFARE</span></h1>
           </div>
-          <div class="pill">جاهز للتجربة الفورية</div>
-        </div>
-
-        <div class="grid4">
-          <div class="card">
-            <h3>1. اختر المود (مستقل)</h3>
-            <div class="btnGroup" id="modeGroup">
-              <button type="button" data-mode="warfare" class="gold active">المواجهة العسكرية</button>
-              <button type="button" data-mode="openworld" class="gold">العالم والمركبات</button>
-              <button type="button" data-mode="zombie" class="gold">بقاء الزومبي</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>2. الجرافيك والحساسية</h3>
-            <div class="btnGroup" id="gfxGroup">
-              <button type="button" data-gfx="low">منخفض</button>
-              <button type="button" data-gfx="medium">متوسط</button>
-              <button type="button" data-gfx="high" class="active">أعلى جرافيك</button>
-            </div>
-            <div style="margin-top: 10px; font-size: 12px; color: #cbd5e1;">
-              الحساسية: <span id="sensLabel">1.1</span>
-              <input id="sensInput" type="range" min="0.5" max="2.2" step="0.1" value="1.1" style="width:100%; margin-top:4px; touch-action:auto;" />
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>3. السلاح والشخصية</h3>
-            <div class="btnGroup" id="weaponGroup">
-              <button type="button" data-wep="P90" class="active">P90</button>
-              <button type="button" data-wep="Groza">Groza</button>
-            </div>
-            <div class="btnGroup" id="charGroup" style="margin-top: 8px;">
-              <button type="button" data-char="Recon" class="active">قناص/استطلاع</button>
-              <button type="button" data-char="Assault">اقتحام</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>4. الجراج والمركبة</h3>
-            <div class="btnGroup" id="vehGroup">
-              <button type="button" data-veh="Jeep" class="active">Jeep</button>
-              <button type="button" data-veh="Truck">نقل عسكري</button>
-              <button type="button" data-veh="APC">مدرعة</button>
-            </div>
-            <div class="btnGroup" id="colorGroup" style="margin-top: 8px;">
-              <button type="button" data-col="0x4b5320" class="active">زيتي</button>
-              <button type="button" data-col="0x8b6f47">رملي</button>
-              <button type="button" data-col="0x1e293b">داكن</button>
-            </div>
+          <div class="topActions">
+            <div class="pill">المود: <strong id="lobbyModeName">المواجهة العسكرية</strong></div>
+            <button type="button" class="hudBtn" id="openSettingsBtn">الإعدادات</button>
           </div>
         </div>
 
-        <div class="footerBar">
-          <div class="noteText">
-            تم تجهيز الحزمة لتعمل فورًا عند فتح الملف مع دعم التبديل السلس بين المودات الثلاثة. أصول المجسمات النهائية (.glb) والاتصال الجماعي المحلي (5–8 لاعبين عبر Wi-Fi / Hotspot) وتغليف Android APK يتم إضافتها واختبارها في خطواتها التالية.
+        <div class="lobbyBottom">
+          <div class="modeDock" id="modeDock">
+            <button type="button" class="modeTab active" data-mode="warfare">المواجهة العسكرية</button>
+            <button type="button" class="modeTab" data-mode="openworld">العالم والمركبات</button>
+            <button type="button" class="modeTab" data-mode="zombie">بقاء الزومبي</button>
           </div>
-          <button type="button" class="startBtn" id="launchBtn">دخول اللعبة فورًا</button>
+          <button type="button" class="playNowBtn" id="playNowBtn">بدء القتال</button>
         </div>
       </div>
 
+      <!-- نافذة إعدادات منفصلة -->
+      <div id="settingsModal">
+        <div class="modalBox">
+          <div class="modalHead">
+            <h2>إعدادات اللعبة والتخصيص</h2>
+            <button type="button" class="hudBtn" id="closeSettingsBtn">حفظ وإغلاق</button>
+          </div>
+          <div class="settingsGrid">
+            <div class="sCard">
+              <h4>جودة الجرافيك والحساسية</h4>
+              <div class="btnRow" id="gfxRow">
+                <button type="button" class="optBtn" data-gfx="low">منخفض</button>
+                <button type="button" class="optBtn" data-gfx="medium">متوسط</button>
+                <button type="button" class="optBtn active" data-gfx="high">أعلى جرافيك</button>
+              </div>
+              <div style="margin-top: 10px; font-size: 12px;">
+                حساسية النظر: <span id="sensVal">1.1</span>
+                <input id="sensSlider" type="range" min="0.5" max="2.2" step="0.1" value="1.1" style="width:100%; margin-top:4px; touch-action:auto;" />
+              </div>
+            </div>
+
+            <div class="sCard">
+              <h4>السلاح والوحدة القتالية</h4>
+              <div class="btnRow" id="wepRow">
+                <button type="button" class="optBtn active" data-wep="P90">P90</button>
+                <button type="button" class="optBtn" data-wep="Groza">Groza</button>
+              </div>
+              <div class="btnRow" id="charRow" style="margin-top: 8px;">
+                <button type="button" class="optBtn active" data-char="Recon">قناص صحراوي</button>
+                <button type="button" class="optBtn" data-char="Assault">اقتحام ثقيل</button>
+              </div>
+            </div>
+
+            <div class="sCard">
+              <h4>المركبة</h4>
+              <div class="btnRow" id="vehRow">
+                <button type="button" class="optBtn active" data-veh="Jeep">Jeep</button>
+                <button type="button" class="optBtn" data-veh="Truck">نقل عسكري</button>
+                <button type="button" class="optBtn" data-veh="APC">مدرعة</button>
+              </div>
+            </div>
+
+            <div class="sCard">
+              <h4>تمويه المركبة</h4>
+              <div class="btnRow" id="colRow">
+                <button type="button" class="optBtn active" data-col="0x4b5320">زيتي عسكري</button>
+                <button type="button" class="optBtn" data-col="0xb5894c">رملي صحراوي</button>
+                <button type="button" class="optBtn" data-col="0x1e293b">تكتيكي داكن</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- واجهة اللعب داخل المعركة -->
       <div id="hud">
         <div class="hudTop">
           <div class="pill">
@@ -164,8 +229,9 @@
             النقاط: <strong id="hudScore">0</strong>
           </div>
           <div style="display:flex; gap:8px;">
-            <button type="button" id="respawnBtn">إعادة الجولة</button>
-            <button type="button" id="menuBackBtn">القائمة</button>
+            <button type="button" class="hudBtn" id="hudSettingsBtn">الإعدادات</button>
+            <button type="button" class="hudBtn" id="respawnBtn">إعادة الجولة</button>
+            <button type="button" class="hudBtn" id="backLobbyBtn">الرئيسية</button>
           </div>
         </div>
         <div id="crosshair"></div>
@@ -184,16 +250,16 @@
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
     (function () {
-      const BASE_W = 1280, BASE_H = 720;
       const viewport = document.getElementById('gameViewport');
-      function resizeViewport() {
-        const s = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
-        viewport.style.transform = `scale(${s})`;
+      function getDims() {
+        return {
+          w: Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280),
+          h: Math.max(200, window.innerHeight || document.documentElement.clientHeight || 720)
+        };
       }
-      resizeViewport();
-      window.addEventListener('resize', resizeViewport);
 
       const state = {
+        inGame: false,
         mode: 'warfare',
         gfx: 'high',
         sensitivity: 1.1,
@@ -212,195 +278,398 @@
         zombie: 'بقاء الزومبي'
       };
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x8ec5fc);
-      scene.fog = new THREE.FogExp2(0xbae6fd, 0.007);
+      // خامة رمل صحراوي عالية التفاصيل
+      function createRealisticSandMap() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, '#e4bf86');
+        g.addColorStop(0.5, '#d2a668');
+        g.addColorStop(1, '#bd8e4e');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
 
-      const camera = new THREE.PerspectiveCamera(75, BASE_W / BASE_H, 0.1, 260);
-      camera.position.set(0, 1.8, 22);
+        for (let y = 0; y < 512; y += 6) {
+          const isCrest = Math.sin((y / 512) * Math.PI * 22) > 0;
+          ctx.strokeStyle = isCrest ? 'rgba(255, 243, 208, 0.22)' : 'rgba(108, 70, 26, 0.21)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let x = 0; x <= 512; x += 12) {
+            const yy = y + Math.sin(x * 0.05 + y * 0.06) * 4;
+            if (x === 0) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+        for (let i = 0; i < 8000; i++) {
+          const x = (i * 113) % 512;
+          const y = (i * 197) % 512;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 248, 224, 0.28)' : 'rgba(102, 65, 22, 0.24)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(36, 36);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x8ecae6);
+      scene.fog = new THREE.FogExp2(0xe9d3a8, 0.0042);
+
+      const d0 = getDims();
+      const camera = new THREE.PerspectiveCamera(72, d0.w / d0.h, 0.1, 350);
+      camera.position.set(0, 2.2, 22);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      renderer.setSize(BASE_W, BASE_H);
+      renderer.setSize(d0.w, d0.h, false);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.24;
       viewport.insertBefore(renderer.domElement, viewport.firstChild);
 
-      const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x57534e, 1.05);
+      function onResize() {
+        const d = getDims();
+        camera.aspect = d.w / d.h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(d.w, d.h, false);
+      }
+      window.addEventListener('resize', onResize);
+
+      const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0xb8894c, 1.2);
       scene.add(hemiLight);
 
-      const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.2);
-      sunLight.position.set(28, 42, 22);
+      const sunLight = new THREE.DirectionalLight(0xfff4d2, 2.45);
+      sunLight.position.set(36, 52, 28);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(2048, 2048);
-      const d = 50;
-      sunLight.shadow.camera.left = -d;
-      sunLight.shadow.camera.right = d;
-      sunLight.shadow.camera.top = d;
-      sunLight.shadow.camera.bottom = -d;
+      const sc = 70;
+      sunLight.shadow.camera.left = -sc;
+      sunLight.shadow.camera.right = sc;
+      sunLight.shadow.camera.top = sc;
+      sunLight.shadow.camera.bottom = -sc;
       scene.add(sunLight);
 
+      // أرضية الرملة الصحراوية + كثبان رملية وصخور
+      const sandMap = createRealisticSandMap();
       const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(180, 180),
-        new THREE.MeshStandardMaterial({ color: 0x6c6858, roughness: 0.86, metalness: 0.05 })
+        new THREE.PlaneGeometry(260, 260),
+        new THREE.MeshStandardMaterial({ map: sandMap, roughness: 0.9, metalness: 0.03 })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      // حواجز ومبانٍ للاختباء
-      const coverMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.82, metalness: 0.1 });
-      const coverSpecs = [
-        [-12, 2.5, 5, 6, 5, 6],
-        [13, 3.5, -3, 7, 7, 6],
-        [0, 1.6, -12, 12, 3.2, 2.5],
-        [-16, 2.0, -14, 7, 4, 5]
+      const duneMat = new THREE.MeshStandardMaterial({ color: 0xcfa263, roughness: 0.92, metalness: 0.02 });
+      const duneDefs = [
+        [-34, 1.8, -28, 22, 3.6, 16],
+        [38, 2.3, -24, 25, 4.4, 18],
+        [30, 1.5, 28, 18, 3.0, 15],
+        [-38, 2.0, 25, 22, 3.8, 16]
+      ];
+      for (const [x, y, z, rx, ry, rz] of duneDefs) {
+        const dMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), duneMat);
+        dMesh.scale.set(rx, ry, rz);
+        dMesh.position.set(x, y, z);
+        dMesh.receiveShadow = true;
+        scene.add(dMesh);
+      }
+
+      // صخور صحراوية ومنشآت عسكرية
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x8f7351, roughness: 0.88, metalness: 0.06 });
+      const rockSpots = [
+        [-9, 0.8, 12, 1.6], [16, 1.1, 6, 2.1], [-22, 1.2, 2, 2.3], [6, 0.9, -22, 1.8]
+      ];
+      for (const [rx, ry, rz, rad] of rockSpots) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), rockMat);
+        rock.scale.set(1.3, 0.75, 1.1);
+        rock.position.set(rx, ry, rz);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        scene.add(rock);
+      }
+
+      const bldgMat = new THREE.MeshStandardMaterial({ color: 0xa6865e, roughness: 0.82, metalness: 0.1 });
+      const bunkerMat = new THREE.MeshStandardMaterial({ color: 0x7c6548, roughness: 0.85, metalness: 0.12 });
+      const bldgSpecs = [
+        [-14, 2.8, 3, 7.5, 5.6, 7.5, bldgMat],
+        [15, 3.8, -5, 8.5, 7.6, 7.5, bldgMat],
+        [0, 1.6, -14, 14, 3.2, 2.5, bunkerMat],
+        [-18, 2.2, -16, 8.5, 4.4, 6.5, bunkerMat]
       ];
       const colliders = [];
-      for (const [x, y, z, w, h, dep] of coverSpecs) {
-        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, dep), coverMat);
+      for (const [x, y, z, w, h, dep, mat] of bldgSpecs) {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, dep), mat);
         box.position.set(x, y, z);
         box.castShadow = true;
         box.receiveShadow = true;
         scene.add(box);
-        colliders.push({ mesh: box, halfW: w / 2 + 0.7, halfD: dep / 2 + 0.7 });
+        colliders.push({ mesh: box, halfW: w / 2 + 0.85, halfD: dep / 2 + 0.85 });
       }
 
-      // مركبة قابلة للركوب والقيادة وتغيير اللون
-      const vehicleMat = new THREE.MeshStandardMaterial({
-        color: state.vehicleColor,
-        roughness: 0.36,
-        metalness: 0.45
-      });
-      const vehicle = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.65, 5.4), vehicleMat);
-      vehicle.position.set(8, 0.85, 10);
-      vehicle.castShadow = true;
-      vehicle.receiveShadow = true;
-      scene.add(vehicle);
+      // بناء شخصية بتفاصيل أكثر (خوذة بحافة، صديري، حزام، أكتاف، أذرع، أرجل، أحذية)
+      function buildDetailedSoldier(options) {
+        const { isZombie, isPlayer } = options;
+        const g = new THREE.Group();
 
-      // سلاح منظور الشخص الأول
-      const gunMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 });
-      const gunMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.65), gunMat);
-      gunMesh.position.set(0.32, -0.26, -0.55);
-      camera.add(gunMesh);
+        const uniformColor = isZombie ? 0x3f6212 : (isPlayer ? 0x4b5320 : 0x7f1d1d);
+        const vestColor = isZombie ? 0x2a3d10 : (isPlayer ? 0x292524 : 0x1c1917);
+        const skinColor = isZombie ? 0x739c2b : 0xd9a679;
+        const helmetColor = isZombie ? 0x365314 : (isPlayer ? 0x3f471b : 0x450a0a);
+
+        const uniformMat = new THREE.MeshStandardMaterial({ color: uniformColor, roughness: 0.72, metalness: 0.08 });
+        const vestMat = new THREE.MeshStandardMaterial({ color: vestColor, roughness: 0.55, metalness: 0.25 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65, metalness: 0.02 });
+        const helmetMat = new THREE.MeshStandardMaterial({ color: helmetColor, roughness: 0.45, metalness: 0.35 });
+        const bootMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85, metalness: 0.15 });
+
+        // الجذع والصديري التكتيكي
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.32, 0.58), uniformMat);
+        torso.position.y = 1.48;
+        torso.castShadow = true;
+
+        const vest = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.96, 0.66), vestMat);
+        vest.position.y = 1.56;
+        vest.castShadow = true;
+
+        // الرأس والخوذة وحافة الخوذة
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.72), skinMat);
+        head.position.y = 2.54;
+        head.castShadow = true;
+
+        const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.38, 0.86), helmetMat);
+        helmet.position.y = 2.86;
+        helmet.castShadow = true;
+
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.11, 0.22), vestMat);
+        visor.position.set(0, 2.74, 0.38);
+        visor.castShadow = true;
+
+        // الأرجل والأحذية
+        const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.72, 0.44), uniformMat);
+        leftLeg.position.set(-0.27, 0.46, 0);
+        leftLeg.castShadow = true;
+        const leftBoot = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.22, 0.52), bootMat);
+        leftBoot.position.set(0, -0.35, 0.04);
+        leftLeg.add(leftBoot);
+
+        const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.72, 0.44), uniformMat);
+        rightLeg.position.set(0.27, 0.46, 0);
+        rightLeg.castShadow = true;
+        const rightBoot = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.22, 0.52), bootMat);
+        rightBoot.position.set(0, -0.35, 0.04);
+        rightLeg.add(rightBoot);
+
+        // الأذرع
+        const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.92, 0.34), uniformMat);
+        leftArm.position.set(-0.74, 1.52, 0);
+        leftArm.castShadow = true;
+
+        const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.92, 0.34), uniformMat);
+        rightArm.position.set(0.74, 1.52, 0);
+        rightArm.castShadow = true;
+
+        // بندقية محمولة على الشخصية للعرض والواقعية
+        const rifle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.95), bootMat);
+        rifle.position.set(0.55, 1.48, 0.35);
+        rifle.castShadow = true;
+
+        g.add(torso, vest, head, helmet, visor, leftLeg, rightLeg, leftArm, rightArm, rifle);
+        g.traverse((obj) => {
+          if (obj.isMesh) obj.userData.rootEnemy = g;
+        });
+        return { group: g, leftLeg, rightLeg, torso, head, rifle };
+      }
+
+      // شخصية بطل تظهر في واجهة البداية وتتحرك عند بدء اللعب/القيادة
+      const hero = buildDetailedSoldier({ isZombie: false, isPlayer: true });
+      hero.group.position.set(-4.5, 0, 15.5);
+      hero.group.rotation.y = 0.45;
+      scene.add(hero.group);
+
+      // مركبة عسكرية بأجزاء متعددة
+      const vehicleGroup = new THREE.Group();
+      const vehicleMat = new THREE.MeshStandardMaterial({ color: state.vehicleColor, roughness: 0.42, metalness: 0.38 });
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.15, 5.6), vehicleMat);
+      chassis.position.set(0, 1.05, 0);
+      chassis.castShadow = true;
+      chassis.receiveShadow = true;
+
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.65 });
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.98, 2.4), cabinMat);
+      cabin.position.set(0, 2.0, -0.3);
+      cabin.castShadow = true;
+
+      const bumper = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.35, 0.35), cabinMat);
+      bumper.position.set(0, 0.85, 2.85);
+      bumper.castShadow = true;
+
+      vehicleGroup.add(chassis, cabin, bumper);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.86, metalness: 0.15 });
+      const wheels = [];
+      for (const [wx, wy, wz] of [[-1.75, 0.65, 1.8], [1.75, 0.65, 1.8], [-1.75, 0.65, -1.8], [1.75, 0.65, -1.8]]) {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.45, 16), wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, wy, wz);
+        w.castShadow = true;
+        vehicleGroup.add(w);
+        wheels.push(w);
+      }
+      vehicleGroup.position.set(6.5, 0, 13.5);
+      vehicleGroup.rotation.y = -0.35;
+      scene.add(vehicleGroup);
+
+      // سلاح منظور أول بتفاصيل (هيكل + منظار + مخزن + سبطانة)
+      const gunGroup = new THREE.Group();
+      const gunMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.78 });
+      const gunAccentMat = new THREE.MeshStandardMaterial({ color: 0x3f471b, roughness: 0.45, metalness: 0.55 });
+      const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.56), gunMat);
+      const optic = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.18), gunAccentMat);
+      optic.position.set(0, 0.11, -0.04);
+      const mag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.12), gunAccentMat);
+      mag.position.set(0, -0.14, -0.06);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.34, 10), gunMat);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 0.02, -0.44);
+      gunGroup.add(receiver, optic, mag, barrel);
+      gunGroup.position.set(0.34, -0.26, -0.52);
+      camera.add(gunGroup);
       scene.add(camera);
 
-      // أهداف / خصوم / زومبي حسب المود
-      let targets = [];
-      function spawnTargets() {
-        for (const t of targets) scene.remove(t.mesh);
-        targets = [];
+      let enemies = [];
+      function spawnEnemies() {
+        for (const e of enemies) scene.remove(e.group);
+        enemies = [];
         const isZombie = state.mode === 'zombie';
-        const count = isZombie ? 6 : 4;
-        const color = isZombie ? 0x4d7c0f : 0xdc2626;
+        const count = state.mode === 'openworld' ? 3 : (isZombie ? 9 : 6);
         for (let i = 0; i < count; i++) {
-          const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
-          const m = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 1.3), mat);
+          const built = buildDetailedSoldier({ isZombie, isPlayer: false });
           const angle = (i / count) * Math.PI * 2;
-          m.position.set(Math.cos(angle) * 20, 1.1, Math.sin(angle) * 20 - 6);
-          m.castShadow = true;
-          scene.add(m);
-          targets.push({ mesh: m, hp: isZombie ? 60 : 50 });
+          const radius = 17 + (i % 3) * 6.5;
+          built.group.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius - 5);
+          scene.add(built.group);
+          enemies.push({ ...built, hp: isZombie ? 65 : 50, phase: i * 1.15 });
         }
       }
 
-      function resetRound() {
-        state.hp = 100;
-        state.score = 0;
-        state.inVehicle = false;
-        camera.position.set(0, 1.8, 22);
-        vehicle.position.set(8, 0.85, 10);
-        vehicle.rotation.y = 0;
-        gunMesh.visible = true;
-        spawnTargets();
-        updateHud();
-      }
-
-      function updateHud() {
+      function syncModeLabels() {
+        document.getElementById('lobbyModeName').textContent = modeNames[state.mode];
         document.getElementById('hudMode').textContent = modeNames[state.mode];
         document.getElementById('hudWep').textContent = state.weapon;
         document.getElementById('hudHp').textContent = Math.max(0, Math.round(state.hp));
         document.getElementById('hudScore').textContent = state.score;
       }
 
+      function resetRound() {
+        state.hp = 100;
+        state.score = 0;
+        state.inVehicle = false;
+        camera.position.set(0, 1.8, 23);
+        hero.group.visible = false;
+        vehicleGroup.position.set(6.5, 0, 13.5);
+        vehicleGroup.rotation.y = -0.35;
+        gunGroup.visible = true;
+        spawnEnemies();
+        syncModeLabels();
+      }
+
+      function enterLobbyView() {
+        state.inGame = false;
+        document.getElementById('hud').style.display = 'none';
+        document.getElementById('entryLobby').style.display = 'flex';
+        camera.position.set(0, 2.3, 21.5);
+        camera.rotation.set(-0.04, 0, 0);
+        gunGroup.visible = false;
+        hero.group.visible = true;
+        hero.group.position.set(-4.2, 0, 15.5);
+        hero.group.rotation.y = 0.42;
+        vehicleGroup.position.set(5.8, 0, 14.2);
+        vehicleGroup.rotation.y = -0.35;
+        spawnEnemies();
+        syncModeLabels();
+      }
+
       function applyGraphics(level) {
         state.gfx = level;
-        if (level === 'low') {
-          renderer.setPixelRatio(1);
-          renderer.shadowMap.enabled = false;
-          sunLight.castShadow = false;
-          renderer.toneMappingExposure = 1.0;
-          scene.fog.density = 0.015;
-        } else if (level === 'medium') {
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-          renderer.shadowMap.enabled = true;
-          sunLight.castShadow = true;
-          sunLight.shadow.mapSize.set(1024, 1024);
-          renderer.toneMappingExposure = 1.08;
-          scene.fog.density = 0.0105;
-        } else {
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.25));
-          renderer.shadowMap.enabled = true;
-          sunLight.castShadow = true;
-          sunLight.shadow.mapSize.set(2048, 2048);
-          renderer.toneMappingExposure = 1.18;
-          scene.fog.density = 0.007;
-        }
+        const dpr = Math.min(window.devicePixelRatio || 1, level === 'low' ? 1.0 : (level === 'medium' ? 1.5 : 2.25));
+        renderer.setPixelRatio(dpr);
+        const shadowsOn = level !== 'low';
+        renderer.shadowMap.enabled = shadowsOn;
+        sunLight.castShadow = shadowsOn;
+        sunLight.shadow.mapSize.set(level === 'high' ? 2048 : 1024, level === 'high' ? 2048 : 1024);
+        renderer.toneMappingExposure = level === 'low' ? 1.05 : (level === 'medium' ? 1.14 : 1.24);
+        scene.fog.density = level === 'low' ? 0.0085 : (level === 'medium' ? 0.006 : 0.0042);
       }
       applyGraphics('high');
 
-      function bindGroup(sel, cb) {
-        document.querySelectorAll(sel + ' button').forEach((btn) => {
+      // اختيار المود من شريط الدخول
+      document.querySelectorAll('#modeDock .modeTab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#modeDock .modeTab').forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+          state.mode = tab.dataset.mode;
+          spawnEnemies();
+          syncModeLabels();
+        });
+      });
+
+      function bindOptGroup(sel, fn) {
+        document.querySelectorAll(sel + ' .optBtn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            document.querySelectorAll(sel + ' button').forEach((b) => b.classList.remove('active'));
+            document.querySelectorAll(sel + ' .optBtn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
-            cb(btn);
+            fn(btn);
           });
         });
       }
 
-      bindGroup('#modeGroup', (b) => { state.mode = b.dataset.mode; updateHud(); });
-      bindGroup('#gfxGroup', (b) => applyGraphics(b.dataset.gfx));
-      bindGroup('#weaponGroup', (b) => {
+      bindOptGroup('#gfxRow', (b) => applyGraphics(b.dataset.gfx));
+      bindOptGroup('#wepRow', (b) => {
         state.weapon = b.dataset.wep;
-        gunMesh.scale.z = state.weapon === 'Groza' ? 1.18 : 0.92;
-        updateHud();
+        gunGroup.scale.z = state.weapon === 'Groza' ? 1.18 : 0.94;
+        syncModeLabels();
       });
-      bindGroup('#charGroup', (b) => {
+      bindOptGroup('#charRow', (b) => {
         state.character = b.dataset.char;
-        gunMat.color.setHex(state.character === 'Assault' ? 0x334155 : 0x1e293b);
+        gunAccentMat.color.setHex(state.character === 'Assault' ? 0x1e293b : 0x3f471b);
       });
-      bindGroup('#vehGroup', (b) => {
+      bindOptGroup('#vehRow', (b) => {
         state.vehicleType = b.dataset.veh;
-        if (state.vehicleType === 'APC') vehicle.scale.set(1.2, 1.25, 1.25);
-        else if (state.vehicleType === 'Truck') vehicle.scale.set(1.15, 1.35, 1.45);
-        else vehicle.scale.set(1.0, 1.0, 1.0);
+        if (state.vehicleType === 'APC') vehicleGroup.scale.set(1.22, 1.25, 1.25);
+        else if (state.vehicleType === 'Truck') vehicleGroup.scale.set(1.16, 1.35, 1.45);
+        else vehicleGroup.scale.set(1.0, 1.0, 1.0);
       });
-      bindGroup('#colorGroup', (b) => {
+      bindOptGroup('#colRow', (b) => {
         state.vehicleColor = parseInt(b.dataset.col, 16);
         vehicleMat.color.setHex(state.vehicleColor);
       });
 
-      const sensInput = document.getElementById('sensInput');
-      const sensLabel = document.getElementById('sensLabel');
-      sensInput.addEventListener('input', () => {
-        state.sensitivity = parseFloat(sensInput.value);
-        sensLabel.textContent = state.sensitivity.toFixed(1);
+      const sensSlider = document.getElementById('sensSlider');
+      const sensVal = document.getElementById('sensVal');
+      sensSlider.addEventListener('input', () => {
+        state.sensitivity = parseFloat(sensSlider.value);
+        sensVal.textContent = state.sensitivity.toFixed(1);
       });
 
-      document.getElementById('launchBtn').addEventListener('click', () => {
-        document.getElementById('mainMenu').style.display = 'none';
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
+      document.getElementById('hudSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => { modal.style.display = 'none'; });
+
+      document.getElementById('playNowBtn').addEventListener('click', () => {
+        state.inGame = true;
+        document.getElementById('entryLobby').style.display = 'none';
         document.getElementById('hud').style.display = 'block';
+        onResize();
         resetRound();
       });
-      document.getElementById('menuBackBtn').addEventListener('click', () => {
-        document.getElementById('hud').style.display = 'none';
-        document.getElementById('mainMenu').style.display = 'flex';
-      });
+      document.getElementById('backLobbyBtn').addEventListener('click', enterLobbyView);
       document.getElementById('respawnBtn').addEventListener('click', resetRound);
 
-      // تحكم اللمس
       let moveVec = { x: 0, z: 0 }, sprinting = false, velY = 0, grounded = true;
       const stickZone = document.getElementById('stickZone');
       const stickKnob = document.getElementById('stickKnob');
@@ -425,16 +694,16 @@
       const vehBtn = document.getElementById('vehBtn');
       vehBtn.addEventListener('click', () => {
         if (!state.inVehicle) {
-          const dist = Math.hypot(camera.position.x - vehicle.position.x, camera.position.z - vehicle.position.z);
-          if (dist < 8.5) {
+          const dist = Math.hypot(camera.position.x - vehicleGroup.position.x, camera.position.z - vehicleGroup.position.z);
+          if (dist < 10.0) {
             state.inVehicle = true;
-            gunMesh.visible = false;
+            gunGroup.visible = false;
             vehBtn.textContent = 'نزول';
           }
         } else {
           state.inVehicle = false;
-          gunMesh.visible = true;
-          camera.position.set(vehicle.position.x - 3.2, 1.8, vehicle.position.z);
+          gunGroup.visible = true;
+          camera.position.set(vehicleGroup.position.x - 3.6, 1.8, vehicleGroup.position.z);
           vehBtn.textContent = 'ركوب';
         }
       });
@@ -447,28 +716,29 @@
 
       const muzzleFlash = document.getElementById('muzzleFlash');
       document.getElementById('fireBtn').addEventListener('click', () => {
-        if (state.hp <= 0 || state.inVehicle) return;
+        if (!state.inGame || state.hp <= 0 || state.inVehicle) return;
         muzzleFlash.style.opacity = '1';
-        gunMesh.position.z = -0.44;
-        setTimeout(() => { muzzleFlash.style.opacity = '0'; gunMesh.position.z = -0.55; }, 65);
+        gunGroup.position.z = -0.41;
+        setTimeout(() => { muzzleFlash.style.opacity = '0'; gunGroup.position.z = -0.52; }, 65);
 
         const ray = new THREE.Raycaster();
         ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-        const meshes = targets.map((t) => t.mesh);
+        const meshes = [];
+        enemies.forEach((e) => e.group.traverse((o) => { if (o.isMesh) meshes.push(o); }));
         const hits = ray.intersectObjects(meshes, false);
         if (hits.length > 0) {
-          const hitObj = hits[0].object;
-          const idx = targets.findIndex((t) => t.mesh === hitObj);
+          const rootObj = hits[0].object.userData.rootEnemy;
+          const idx = enemies.findIndex((e) => e.group === rootObj);
           if (idx !== -1) {
-            targets[idx].hp -= (state.weapon === 'Groza' ? 30 : 22);
-            hitObj.material.emissive.setHex(0x661111);
-            setTimeout(() => { if (hitObj.material) hitObj.material.emissive.setHex(0x000000); }, 90);
-            if (targets[idx].hp <= 0) {
-              scene.remove(hitObj);
-              targets.splice(idx, 1);
+            enemies[idx].hp -= (state.weapon === 'Groza' ? 32 : 24);
+            enemies[idx].torso.scale.setScalar(1.08);
+            setTimeout(() => { if (enemies[idx]) enemies[idx].torso.scale.setScalar(1.0); }, 85);
+            if (enemies[idx].hp <= 0) {
+              scene.remove(enemies[idx].group);
+              enemies.splice(idx, 1);
               state.score += 100;
-              updateHud();
-              if (targets.length === 0) spawnTargets();
+              syncModeLabels();
+              if (enemies.length === 0) spawnEnemies();
             }
           }
         }
@@ -476,7 +746,7 @@
 
       let yaw = 0, pitch = 0, lookId = null, lastPt = null;
       viewport.addEventListener('touchstart', (e) => {
-        if (document.getElementById('mainMenu').style.display !== 'none') return;
+        if (!state.inGame) return;
         for (const t of e.changedTouches) {
           if (t.target.closest('#stickZone') || t.target.closest('#rightControls') || t.target.closest('.hudTop')) continue;
           if (lookId === null) {
@@ -488,7 +758,7 @@
       viewport.addEventListener('touchmove', (e) => {
         for (const t of e.changedTouches) {
           if (t.identifier === lookId && lastPt) {
-            const k = 0.0045 * state.sensitivity;
+            const k = 0.0046 * state.sensitivity;
             yaw -= (t.clientX - lastPt.x) * k;
             pitch -= (t.clientY - lastPt.y) * k;
             pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch));
@@ -502,7 +772,7 @@
         }
       });
 
-      function resolvesolidCollision(pos, margin) {
+      function resolveSolidCollision(pos, margin) {
         for (const c of colliders) {
           const cx = c.mesh.position.x, cz = c.mesh.position.z;
           const dx = pos.x - cx, dz = pos.z - cz;
@@ -513,60 +783,81 @@
             else pos.z += dz >= 0 ? penZ : -penZ;
           }
         }
-        pos.x = Math.max(-80, Math.min(80, pos.x));
-        pos.z = Math.max(-80, Math.min(80, pos.z));
+        pos.x = Math.max(-115, Math.min(115, pos.x));
+        pos.z = Math.max(-115, Math.min(115, pos.z));
       }
 
+      spawnEnemies();
+      syncModeLabels();
+
       const fwd = new THREE.Vector3(), rgt = new THREE.Vector3();
+      let tick = 0;
       function loop() {
         requestAnimationFrame(loop);
+        tick += 0.075;
 
-        const distToVeh = Math.hypot(camera.position.x - vehicle.position.x, camera.position.z - vehicle.position.z);
-        vehBtn.style.display = (state.inVehicle || distToVeh < 8.5) ? 'inline-block' : 'none';
-
-        if (state.inVehicle) {
-          const driveSpd = -moveVec.z * 0.24;
-          vehicle.rotation.y -= moveVec.x * 0.032;
-          vehicle.position.x += Math.sin(vehicle.rotation.y) * driveSpd;
-          vehicle.position.z += Math.cos(vehicle.rotation.y) * driveSpd;
-          resolvesolidCollision(vehicle.position, 1.5);
-          camera.position.set(
-            vehicle.position.x - Math.sin(vehicle.rotation.y) * 6.5,
-            vehicle.position.y + 3.2,
-            vehicle.position.z - Math.cos(vehicle.rotation.y) * 6.5
-          );
-          camera.lookAt(vehicle.position.x, vehicle.position.y + 1.2, vehicle.position.z);
-        } else {
-          camera.rotation.order = 'YXZ';
-          camera.rotation.y = yaw;
-          camera.rotation.x = pitch;
-
-          camera.getWorldDirection(fwd);
-          fwd.y = 0; fwd.normalize();
-          rgt.crossVectors(fwd, camera.up).normalize();
-
-          const spd = sprinting ? 0.17 : 0.095;
-          camera.position.addScaledVector(fwd, -moveVec.z * spd);
-          camera.position.addScaledVector(rgt, moveVec.x * spd);
-          resolvesolidCollision(camera.position, 0.5);
-
-          velY -= 0.009;
-          camera.position.y += velY;
-          if (camera.position.y <= 1.8) { camera.position.y = 1.8; velY = 0; grounded = true; }
+        // تنفس وحركة خفيفة للشخصية في شاشة البداية
+        if (!state.inGame && hero.group.visible) {
+          hero.torso.position.y = 1.48 + Math.sin(tick * 0.7) * 0.02;
+          hero.head.position.y = 2.54 + Math.sin(tick * 0.7) * 0.02;
         }
 
-        // حركة الخصوم / الزومبي والاشتباك البسيط
-        if (document.getElementById('hud').style.display !== 'none' && state.hp > 0) {
-          const chaseSpd = state.mode === 'zombie' ? 0.038 : 0.024;
-          for (const t of targets) {
-            const dx = camera.position.x - t.mesh.position.x;
-            const dz = camera.position.z - t.mesh.position.z;
-            const dist = Math.hypot(dx, dz) || 1;
-            t.mesh.position.x += (dx / dist) * chaseSpd;
-            t.mesh.position.z += (dz / dist) * chaseSpd;
-            if (!state.inVehicle && dist < 2.2) {
-              state.hp = Math.max(0, state.hp - 0.15);
-              updateHud();
+        const distToVeh = Math.hypot(camera.position.x - vehicleGroup.position.x, camera.position.z - vehicleGroup.position.z);
+        vehBtn.style.display = (state.inGame && (state.inVehicle || distToVeh < 10.0)) ? 'inline-block' : 'none';
+
+        if (state.inGame) {
+          if (state.inVehicle) {
+            const driveSpd = -moveVec.z * 0.3;
+            vehicleGroup.rotation.y -= moveVec.x * 0.038;
+            vehicleGroup.position.x += Math.sin(vehicleGroup.rotation.y) * driveSpd;
+            vehicleGroup.position.z += Math.cos(vehicleGroup.rotation.y) * driveSpd;
+            resolveSolidCollision(vehicleGroup.position, 1.8);
+            for (const w of wheels) w.rotation.x += driveSpd * 0.9;
+
+            camera.position.set(
+              vehicleGroup.position.x - Math.sin(vehicleGroup.rotation.y) * 7.2,
+              vehicleGroup.position.y + 3.4,
+              vehicleGroup.position.z - Math.cos(vehicleGroup.rotation.y) * 7.2
+            );
+            camera.lookAt(vehicleGroup.position.x, vehicleGroup.position.y + 1.4, vehicleGroup.position.z);
+          } else {
+            camera.rotation.order = 'YXZ';
+            camera.rotation.y = yaw;
+            camera.rotation.x = pitch;
+
+            camera.getWorldDirection(fwd);
+            fwd.y = 0; fwd.normalize();
+            rgt.crossVectors(fwd, camera.up).normalize();
+
+            const spd = sprinting ? 0.18 : 0.1;
+            camera.position.addScaledVector(fwd, -moveVec.z * spd);
+            camera.position.addScaledVector(rgt, moveVec.x * spd);
+            resolveSolidCollision(camera.position, 0.55);
+
+            velY -= 0.009;
+            camera.position.y += velY;
+            if (camera.position.y <= 1.8) { camera.position.y = 1.8; velY = 0; grounded = true; }
+          }
+
+          if (state.hp > 0) {
+            const chaseSpd = state.mode === 'zombie' ? 0.045 : (state.mode === 'openworld' ? 0.022 : 0.03);
+            const dmgRate = state.mode === 'zombie' ? 0.22 : 0.15;
+            for (const e of enemies) {
+              const dx = camera.position.x - e.group.position.x;
+              const dz = camera.position.z - e.group.position.z;
+              const dist = Math.hypot(dx, dz) || 1;
+              e.group.position.x += (dx / dist) * chaseSpd;
+              e.group.position.z += (dz / dist) * chaseSpd;
+              e.group.rotation.y = Math.atan2(dx, dz);
+
+              const swing = Math.sin(tick + e.phase) * 0.55;
+              e.leftLeg.rotation.x = swing;
+              e.rightLeg.rotation.x = -swing;
+
+              if (!state.inVehicle && dist < 2.3) {
+                state.hp = Math.max(0, state.hp - dmgRate);
+                syncModeLabels();
+              }
             }
           }
         }

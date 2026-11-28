@@ -7,7 +7,7 @@ function makeCanvas(w, h) {
   return c;
 }
 
-export function createRoadAndGroundTextures(repeatX = 20, repeatY = 20) {
+export function createDesertSandTextures(repeatX = 36, repeatY = 36) {
   const size = 512;
   const colorCanvas = makeCanvas(size, size);
   const roughCanvas = makeCanvas(size, size);
@@ -17,38 +17,56 @@ export function createRoadAndGroundTextures(repeatX = 20, repeatY = 20) {
   const rCtx = roughCanvas.getContext('2d');
   const bCtx = bumpCanvas.getContext('2d');
 
-  cCtx.fillStyle = '#6c6858';
+  const grad = cCtx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0.0, '#e3be84');
+  grad.addColorStop(0.5, '#d2a668');
+  grad.addColorStop(1.0, '#be8e4f');
+  cCtx.fillStyle = grad;
   cCtx.fillRect(0, 0, size, size);
 
-  rCtx.fillStyle = '#dadada';
+  rCtx.fillStyle = '#e8e8e8';
   rCtx.fillRect(0, 0, size, size);
 
   bCtx.fillStyle = '#808080';
   bCtx.fillRect(0, 0, size, size);
 
-  for (let i = 0; i < 4200; i++) {
-    const x = (i * 73) % size;
-    const y = (i * 137) % size;
-    const shade = 84 + (i % 46);
-    cCtx.fillStyle = `rgba(${shade}, ${shade - 4}, ${shade - 14}, 0.22)`;
-    cCtx.fillRect(x, y, 2, 2);
+  // تموجات رملية متعرجة (Wind Ripples)
+  for (let y = 0; y < size; y += 6) {
+    const crest = Math.sin((y / size) * Math.PI * 22);
+    cCtx.strokeStyle = crest > 0 ? 'rgba(255, 243, 210, 0.22)' : 'rgba(110, 72, 28, 0.20)';
+    cCtx.lineWidth = 2.5;
+    cCtx.beginPath();
+    for (let x = 0; x <= size; x += 12) {
+      const waveY = y + Math.sin((x / size) * Math.PI * 8 + y * 0.06) * 4.2;
+      if (x === 0) cCtx.moveTo(x, waveY);
+      else cCtx.lineTo(x, waveY);
+    }
+    cCtx.stroke();
 
-    const bVal = 96 + (i % 60);
-    bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
-    bCtx.fillRect(x, y, 2, 2);
+    bCtx.strokeStyle = crest > 0 ? 'rgb(175,175,175)' : 'rgb(85,85,85)';
+    bCtx.lineWidth = 2.5;
+    bCtx.beginPath();
+    for (let x = 0; x <= size; x += 12) {
+      const waveY = y + Math.sin((x / size) * Math.PI * 8 + y * 0.06) * 4.2;
+      if (x === 0) bCtx.moveTo(x, waveY);
+      else bCtx.lineTo(x, waveY);
+    }
+    bCtx.stroke();
   }
 
-  cCtx.strokeStyle = 'rgba(40, 38, 32, 0.45)';
-  cCtx.lineWidth = 3;
-  bCtx.strokeStyle = 'rgb(45,45,45)';
-  bCtx.lineWidth = 4;
+  // حبيبات رمل وذرات معدنية خفيفة
+  for (let i = 0; i < 8500; i++) {
+    const x = (i * 113) % size;
+    const y = (i * 197) % size;
+    const mode = i % 3;
+    cCtx.fillStyle = mode === 0
+      ? 'rgba(255, 248, 226, 0.28)'
+      : (mode === 1 ? 'rgba(102, 65, 22, 0.24)' : 'rgba(176, 132, 74, 0.18)');
+    cCtx.fillRect(x, y, 2, 2);
 
-  const step = 128;
-  for (let g = 0; g <= size; g += step) {
-    cCtx.beginPath(); cCtx.moveTo(g, 0); cCtx.lineTo(g, size); cCtx.stroke();
-    cCtx.beginPath(); cCtx.moveTo(0, g); cCtx.lineTo(size, g); cCtx.stroke();
-    bCtx.beginPath(); bCtx.moveTo(g, 0); bCtx.lineTo(g, size); bCtx.stroke();
-    bCtx.beginPath(); bCtx.moveTo(0, g); bCtx.lineTo(size, g); bCtx.stroke();
+    const bVal = mode === 0 ? 195 : (mode === 1 ? 65 : 128);
+    bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+    bCtx.fillRect(x, y, 2, 2);
   }
 
   const map = new THREE.CanvasTexture(colorCanvas);
@@ -63,34 +81,4 @@ export function createRoadAndGroundTextures(repeatX = 20, repeatY = 20) {
   map.colorSpace = THREE.SRGBColorSpace;
 
   return { map, roughnessMap, bumpMap };
-}
-
-export function createDaySkyTexture() {
-  const canvas = makeCanvas(1024, 512);
-  const ctx = canvas.getContext('2d');
-
-  const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, '#2563eb');
-  grad.addColorStop(0.45, '#60a5fa');
-  grad.addColorStop(0.75, '#bae6fd');
-  grad.addColorStop(1.0, '#e0f2fe');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 512);
-
-  const clouds = [
-    [150, 125, 65], [205, 118, 82], [260, 132, 62],
-    [530, 102, 72], [595, 96, 92], [655, 110, 66],
-    [840, 145, 76], [900, 138, 60]
-  ];
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
-  for (const [cx, cy, r] of clouds) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const skyTex = new THREE.CanvasTexture(canvas);
-  skyTex.mapping = THREE.EquirectangularReflectionMapping;
-  skyTex.colorSpace = THREE.SRGBColorSpace;
-  return skyTex;
 }
