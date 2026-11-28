@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="screen-orientation" content="landscape" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>ELDRAWAY MOBILE WARFARE</title>
   <style>
     * { box-sizing: border-box; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -197,6 +199,24 @@
     #fireBtn { width: 86px; height: 86px; background: rgba(220, 38, 38, 0.94); border-color: #fecaca; font-size: 14px; }
     #vehBtn { display: none; background: rgba(2, 132, 199, 0.94); border-color: #bae6fd; }
   </style>
+  <script>
+    // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
+    (function () {
+      function requestLandscape() {
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('landscape').catch(function () {});
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('load', requestLandscape);
+      window.addEventListener('pointerdown', requestLandscape, { passive: true });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) requestLandscape();
+      });
+      document.addEventListener('fullscreenchange', requestLandscape);
+    })();
+  </script>
 </head>
 <body>
   <div id="stageFrame">
