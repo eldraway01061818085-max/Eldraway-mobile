@@ -104,6 +104,7 @@ public class LocalLanPlugin extends Plugin {
                             seen.put(id, true);
                             JSObject item = new JSObject();
                             item.put("name", data.optString("name", "غرفة الدراوي"));
+                            item.put("hostName", data.optString("hostName", "المستضيف"));
                             item.put("code", id);
                             item.put("map", data.optString("map", "desert"));
                             item.put("players", data.optInt("players", 1));
