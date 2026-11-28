@@ -1,0 +1,11 @@
+{
+  "name": "ELDRAWAY MOBILE WARFARE",
+  "short_name": "ELDRAWAY WARFARE",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "dir": "rtl",
+  "lang": "ar"
+}
