@@ -246,6 +246,29 @@
     .lanRoomsEmpty { padding:30px 12px; text-align:center; color:#cbd5e1; font-size:14px; direction:rtl; }
     .lanSearchStatus { width:100%; margin:0; color:#cbd5e1; text-align:center; font-size:12px; }
     @media(max-width:560px) { .lanSearchHead { align-items:flex-start; } .lanRefreshBtn { padding:9px 11px; } .lanRoomsHeader,.lanRoomRow { grid-template-columns:minmax(0,1fr) minmax(90px,.8fr) minmax(115px,.9fr); gap:6px; padding:11px 8px; } .lanRoomStatus { flex-direction:column; align-items:flex-start; } }
+
+    /* شاشة البحث عن الغرف - ترتيب مرجعي أفقي */
+    #joinRoomPanel.lanSearchPanel{position:absolute;inset:0;box-sizing:border-box;display:none;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:3.4vh 7.2vw 4.5vh;background:#303030;color:#f5f5f5;direction:ltr;font-family:Arial,Tahoma,sans-serif;overflow:hidden}
+    #joinRoomPanel .lanSearchHead{height:10.5vh;min-height:54px;flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+    #joinRoomPanel .lanSearchTitle{display:flex;align-items:center;gap:18px;margin:0;color:#f5f5f5;font-size:clamp(22px,3.25vw,44px);font-weight:400;line-height:1.15;white-space:nowrap}
+    #joinRoomPanel .lanSpinner{width:clamp(25px,3vw,39px);height:clamp(25px,3vw,39px);border:2px solid transparent;border-right-color:#f5f5f5;border-top-color:#f5f5f5;border-radius:50%;animation:lanSpin 1s linear infinite;flex:0 0 auto}
+    @keyframes lanSpin{to{transform:rotate(360deg)}}
+    #joinRoomPanel .lanPrivateBtn{flex:0 0 auto;min-width:clamp(170px,18vw,255px);height:7.8vh;min-height:48px;padding:0 16px;border:0;border-radius:5px;background:linear-gradient(100deg,#08b978,#31cdb5);color:#fff;font-size:clamp(13px,1.6vw,22px);font-weight:700;letter-spacing:.2px;cursor:pointer;touch-action:manipulation}
+    #joinRoomPanel .lanRoomsCard{flex:1;min-height:0;width:100%;margin-top:1.5vh;overflow:auto;border:0;border-radius:0;background:transparent;box-shadow:none}
+    #joinRoomPanel .lanRoomsHeader,#joinRoomPanel .lanRoomRow{display:grid;grid-template-columns:25% 28% 47%;align-items:center;gap:0;padding:0 1.2%;direction:ltr;text-align:left}
+    #joinRoomPanel .lanRoomsHeader{height:9vh;min-height:44px;position:sticky;top:0;z-index:1;border:0;border-bottom:4px solid #888;background:#303030;color:#f5f5f5;font-size:clamp(17px,2.3vw,31px);font-weight:400;letter-spacing:0}
+    #joinRoomPanel .lanRoomRow{min-height:8vh;border-bottom:1px solid #666;color:#f5f5f5;font-size:clamp(14px,1.8vw,23px);cursor:pointer}
+    #joinRoomPanel .lanRoomRow:active{background:#454545}
+    #joinRoomPanel .lanRoomName{direction:ltr;text-align:left;font-weight:400}
+    #joinRoomPanel .lanRoomMode{color:#eee;text-align:left}
+    #joinRoomPanel .lanRoomMac{color:#eee;font-size:inherit;overflow-wrap:anywhere;text-align:left}
+    #joinRoomPanel .lanRoomMac small{display:none}
+    #joinRoomPanel .lanRoomsEmpty{padding:4vh 10px;text-align:center;color:#d0d0d0;font-size:clamp(13px,1.5vw,18px);direction:ltr}
+    #joinRoomPanel .lanSearchStatus{position:absolute;left:7.2vw;bottom:1.2vh;width:auto;max-width:60%;margin:0;color:#aaa;text-align:left;font-size:11px;opacity:.01;pointer-events:none}
+    #joinRoomPanel .roomCodeJoin{display:none!important}
+    #joinRoomPanel .lanBackBtn{position:absolute;left:2.8vw;bottom:4.5vh;width:14.2vw;max-width:220px;min-width:110px;height:8.5vh;min-height:48px;border:0;border-radius:4px;background:linear-gradient(100deg,#718ba3,#8ba9c3);color:#fff;font-size:clamp(16px,2vw,26px);font-weight:500;cursor:pointer;touch-action:manipulation}
+    #joinRoomPanel .lanVersion{position:absolute;right:3.8vw;bottom:5.5vh;color:#eee;font-size:clamp(14px,1.8vw,23px);font-weight:700;letter-spacing:.5px}
+    @media(max-width:650px){#joinRoomPanel.lanSearchPanel{padding:3vh 5vw 5vh}#joinRoomPanel .lanSearchHead{height:12vh}#joinRoomPanel .lanSearchTitle{font-size:clamp(18px,3.3vw,30px);gap:9px}#joinRoomPanel .lanPrivateBtn{min-width:135px;padding:0 9px;font-size:12px}#joinRoomPanel .lanRoomsHeader{grid-template-columns:25% 28% 47%;font-size:15px}#joinRoomPanel .lanBackBtn{left:3vw;width:17vw}#joinRoomPanel .lanVersion{right:4vw}}
     
     /* صفحة انتظار الغرفة المستقلة */
     .roomSessionPanel { align-items:stretch; justify-content:flex-start; gap:clamp(10px,2vh,18px); padding:clamp(12px,2.5vw,28px); }
@@ -566,20 +589,21 @@
         <div class="refLobbyRight"><h2>Players:</h2><div class="roomPlayerList" id="roomPlayerList"><div class="roomPlayerRow owner"><span id="roomOwnerName">أنت</span><em>HOST</em></div></div></div>
       </section>
 
-            <section id="joinRoomPanel" class="flowPanel lanSearchPanel" aria-label="البحث عن غرفة على الشبكة المحلية">
+            <section id="joinRoomPanel" class="flowPanel lanSearchPanel" aria-label="Searching Rooms On LAN">
         <div class="lanSearchHead">
-          <h1 class="flowTitle">البحث عن غرفة</h1>
-          <button type="button" class="lanRefreshBtn" id="refreshRoomsBtn"><span aria-hidden="true">⟳</span> اتصال قوي / إعادة البحث</button>
+          <h1 class="lanSearchTitle"><span>Searching Rooms On LAN</span><i class="lanSpinner" aria-hidden="true"></i></h1>
+          <button type="button" class="lanPrivateBtn" id="joinPrivateRoomBtn">JOIN PRIVATE ROOM</button>
         </div>
         <div class="lanRoomsCard">
-          <div class="lanRoomsHeader"><span>اسم الغرفة</span><span>IP / عنوان الجهاز</span><span>حالة الدخول</span></div>
+          <div class="lanRoomsHeader"><span>Name</span><span>Mode</span><span>Address</span></div>
           <div id="lanRoomsList" class="lanRoomsList" aria-live="polite">
-            <div class="lanRoomsEmpty">اضغط إعادة البحث للعثور على الغرف القريبة على نفس شبكة Wi-Fi.</div>
+            <div class="lanRoomsEmpty">Searching for rooms on your local network...</div>
           </div>
         </div>
-        <div class="roomCodeJoin"><input id="joinRoomCodeInput" class="flowInput" maxlength="6" placeholder="اكتب كود الغرفة" aria-label="كود الغرفة"><button type="button" class="flowPrimary" id="joinByCodeBtn">دخول بالكود</button></div>
-        <p id="lanSearchStatus" class="lanSearchStatus">البحث محليًا على شبكة Wi-Fi فقط — لا يحتاج إنترنت خارجي.</p>
-        <button type="button" class="flowBack" id="joinRoomBackBtn">Back</button>
+        <div class="roomCodeJoin"><input id="joinRoomCodeInput" class="flowInput" maxlength="6" placeholder="Room code" aria-label="Room code"><button type="button" class="flowPrimary" id="joinByCodeBtn">JOIN</button></div>
+        <p id="lanSearchStatus" class="lanSearchStatus">Searching local Wi-Fi network.</p>
+        <button type="button" class="lanBackBtn" id="joinRoomBackBtn">BACK</button>
+        <span class="lanVersion">Version 1.7</span>
       </section>
       
       <section id="roomLobbyPanel" class="flowPanel roomSessionPanel" aria-label="صفحة انتظار الغرفة">
@@ -1618,39 +1642,30 @@
               const name = document.createElement('div');
               name.className = 'lanRoomName';
               name.textContent = room.name || 'غرفة بدون اسم';
-              const mac = document.createElement('div');
-              mac.className = 'lanRoomMac';
-              mac.textContent = 'غير متاح من أندرويد';
-              const ip = document.createElement('small');
-              ip.textContent = 'IP: ' + (room.ip || '—');
-              mac.appendChild(ip);
-              const status = document.createElement('div');
-              status.className = 'lanRoomStatus' + (Number(room.players) >= Number(room.maxPlayers || 10) ? ' full' : '');
-              const state = document.createElement('span');
+              const mode = document.createElement('div');
+              mode.className = 'lanRoomMode';
+              mode.textContent = room.mode || room.gameMode || 'Death Match';
+              const address = document.createElement('div');
+              address.className = 'lanRoomMac';
+              address.textContent = room.ip || '—';
               const full = Number(room.players) >= Number(room.maxPlayers || 10);
-              state.textContent = full ? 'ممتلئة' : 'متاحة · ' + (room.players || 1) + '/' + (room.maxPlayers || 10);
-              const join = document.createElement('button');
-              join.className = 'lanJoinBtn';
-              join.type = 'button';
-              join.textContent = 'دخول';
-              join.disabled = full;
-              join.addEventListener('click', async () => {
-                join.disabled = true;
-                join.textContent = 'اتصال...';
+              row.setAttribute('role','button');
+              row.setAttribute('tabindex','0');
+              const connectToRoom = async () => {
+                if (full) { lanSearchStatus.textContent = 'هذه الغرفة مكتملة.'; return; }
+                row.style.opacity = '.55';
                 try {
-                  const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
+                  const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'Player';
                   const joined = await lan.joinRoom({ ip: room.ip, playerName });
-                  state.textContent = 'متصل';
-                  join.textContent = 'تم الاتصال';
-                  openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'المستضيف',role:'المضيف'},{name:playerName,role:'أنت'}] });
+                  openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'Host',role:'HOST'},{name:playerName,role:'YOU'}] });
                 } catch (error) {
-                  join.disabled = false;
-                  join.textContent = 'دخول';
-                  lanSearchStatus.textContent = error?.message || 'تعذر الاتصال بالغرفة.';
+                  row.style.opacity = '1';
+                  lanSearchStatus.textContent = error?.message || 'Could not join room.';
                 }
-              });
-              status.append(state, join);
-              row.append(name, mac, status);
+              };
+              row.addEventListener('click', connectToRoom);
+              row.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); connectToRoom(); } });
+              row.append(name, mode, address);
               lanRoomsList.appendChild(row);
             });
           }
@@ -1664,7 +1679,13 @@
           document.getElementById('refreshRoomsBtn').disabled = false;
         }
       }
-      document.getElementById('refreshRoomsBtn').addEventListener('click', searchLocalRooms);
+      document.getElementById('refreshRoomsBtn')?.addEventListener('click', searchLocalRooms);
+      document.getElementById('joinPrivateRoomBtn').addEventListener('click', () => {
+        const code = window.prompt('Enter private room code:');
+        if (!code) return;
+        document.getElementById('joinRoomCodeInput').value = code.trim().toUpperCase();
+        document.getElementById('joinByCodeBtn').click();
+      });
 
       document.getElementById('joinByCodeBtn').addEventListener('click', async () => {
         const code = document.getElementById('joinRoomCodeInput').value.trim().toUpperCase();
