@@ -310,6 +310,53 @@
         zombie: 'بقاء الزومبي'
       };
 
+
+      // مؤثرات صوتية إلكترونية مولّدة داخل اللعبة، بلا ملفات خارجية
+      let gameAudio = null;
+      let audioReady = false;
+      function unlockGameAudio() {
+        if (audioReady) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        gameAudio = new AudioCtx();
+        if (gameAudio.state === 'suspended') gameAudio.resume();
+        audioReady = true;
+      }
+      function tone(freq, duration, type = 'sine', volume = 0.035, endFreq = null) {
+        if (!gameAudio || gameAudio.state !== 'running') return;
+        const osc = gameAudio.createOscillator();
+        const gain = gameAudio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, gameAudio.currentTime);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), gameAudio.currentTime + duration);
+        gain.gain.setValueAtTime(volume, gameAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, gameAudio.currentTime + duration);
+        osc.connect(gain); gain.connect(gameAudio.destination);
+        osc.start(); osc.stop(gameAudio.currentTime + duration);
+      }
+      function playGameSound(kind) {
+        unlockGameAudio();
+        if (!gameAudio) return;
+        if (kind === 'fire') {
+          tone(155, 0.075, 'sawtooth', 0.045, 62);
+          tone(780, 0.035, 'square', 0.018, 260);
+        } else if (kind === 'hit') {
+          tone(430, 0.055, 'triangle', 0.025, 180);
+        } else if (kind === 'enemyDown') {
+          tone(260, 0.11, 'sine', 0.035, 95);
+          setTimeout(() => tone(125, 0.13, 'triangle', 0.025, 55), 65);
+        } else if (kind === 'enemyAlert') {
+          tone(310, 0.12, 'triangle', 0.018, 210);
+        } else if (kind === 'playerHit') {
+          tone(105, 0.13, 'sawtooth', 0.035, 58);
+        } else if (kind === 'zombie') {
+          tone(92, 0.28, 'sawtooth', 0.022, 48);
+          tone(185, 0.19, 'triangle', 0.012, 75);
+        }
+      }
+      window.addEventListener('pointerdown', unlockGameAudio, { once: true });
+      window.addEventListener('touchstart', unlockGameAudio, { once: true, passive: true });
+
       function createRealisticSandMap() {
         const c = document.createElement('canvas');
         c.width = 512; c.height = 512;
@@ -559,9 +606,10 @@
         const m = Math.max(0, Math.min(1.6, moveSpeed));
 
         const breath = Math.sin(t * (isZombie ? 1.8 : 2.4));
-        rig.torso.position.y = 1.48 + breath * 0.022;
+        const gait = Math.sin(t * (isZombie ? 5.2 : 8.2 + m * 2.2));
+        rig.torso.position.y = 1.48 + breath * 0.022 + Math.abs(gait) * Math.min(0.055, m * 0.035);
         rig.torso.rotation.x = isZombie ? 0.18 + breath * 0.03 : 0.05 + m * 0.09;
-        rig.torso.rotation.z = Math.sin(t * 1.4) * 0.02 * (1 - m * 0.5);
+        rig.torso.rotation.z = Math.sin(t * 1.4) * 0.02 * (1 - m * 0.5) + gait * 0.018 * m;
 
         rig.head.position.y = 2.54 + breath * 0.025;
         rig.head.rotation.y = isZombie
@@ -669,7 +717,7 @@
           const radius = 17 + (i % 3) * 6.5;
           built.group.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius - 5);
           scene.add(built.group);
-          enemies.push({ ...built, hp: isZombie ? 65 : 50, phase: i * 1.15 });
+          enemies.push({ ...built, hp: isZombie ? 65 : 50, phase: i * 1.15, think: 0, attackCooldown: 0, alertPlayed: false, homeX: built.group.position.x, homeZ: built.group.position.z });
         }
       }
 
@@ -862,6 +910,7 @@
       document.getElementById('fireBtn').addEventListener('click', () => {
         if (!state.inGame || state.hp <= 0 || state.inVehicle) return;
         state.isFiring = true;
+        playGameSound('fire');
         state.recoilPulse = 1.0;
         muzzleFlash.style.opacity = '1';
         gunGroup.position.z = -0.40;
@@ -880,10 +929,12 @@
           const rootObj = hits[0].object.userData.rootEnemy;
           const idx = enemies.findIndex((e) => e.group === rootObj);
           if (idx !== -1) {
+            playGameSound('hit');
             enemies[idx].hp -= (state.weapon === 'Groza' ? 32 : 24);
             enemies[idx].torso.scale.setScalar(1.08);
             setTimeout(() => { if (enemies[idx]) enemies[idx].torso.scale.setScalar(1.0); }, 85);
             if (enemies[idx].hp <= 0) {
+              playGameSound('enemyDown');
               scene.remove(enemies[idx].group);
               enemies.splice(idx, 1);
               state.score += 100;
@@ -939,6 +990,16 @@
 
       spawnEnemies();
       syncModeLabels();
+
+      // فحص ذاتي أولي للمكوّنات الأساسية؛ تظهر النتيجة في سجل المتصفح
+      const startupChecks = {
+        rendererReady: !!renderer,
+        playerRigReady: !!(hero && hero.leftLeg && hero.rightLeg && hero.rifle),
+        enemySpawnReady: enemies.length > 0,
+        raycastReady: typeof THREE.Raycaster === 'function',
+        audioSupported: !!(window.AudioContext || window.webkitAudioContext)
+      };
+      console.info('ELDRAWAY game self-check:', startupChecks);
 
       const fwd = new THREE.Vector3(), rgt = new THREE.Vector3();
       let animTime = 0;
@@ -1016,32 +1077,50 @@
 
           if (state.hp > 0) {
             const isZombieMode = state.mode === 'zombie';
-            const chaseSpd = isZombieMode ? 0.045 : (state.mode === 'openworld' ? 0.022 : 0.03);
-            const dmgRate = isZombieMode ? 0.22 : 0.15;
+            const chaseSpd = isZombieMode ? 0.038 : (state.mode === 'openworld' ? 0.018 : 0.024);
+            const dmgRate = isZombieMode ? 0.18 : 0.12;
             for (const e of enemies) {
-              const dx = camera.position.x - e.group.position.x;
-              const dz = camera.position.z - e.group.position.z;
+              // ذكاء أركيد بسيط: تجوال قصير ثم اقتراب من اللاعب، مع توقف قبل التلامس
+              const target = state.inVehicle ? vehicleGroup.position : playerPosition;
+              const dx = target.x - e.group.position.x;
+              const dz = target.z - e.group.position.z;
               const dist = Math.hypot(dx, dz) || 1;
-              e.group.position.x += (dx / dist) * chaseSpd;
-              e.group.position.z += (dz / dist) * chaseSpd;
+              e.think -= 0.016;
+              e.attackCooldown = Math.max(0, e.attackCooldown - 0.016);
+              const alertRange = isZombieMode ? 25 : 21;
+              const active = dist < alertRange;
+              const wanderX = Math.sin(animTime * 0.72 + e.phase) * 0.22;
+              const wanderZ = Math.cos(animTime * 0.61 + e.phase) * 0.22;
+              if (active && dist > 2.5) {
+                e.group.position.x += (dx / dist) * chaseSpd + wanderX * 0.012;
+                e.group.position.z += (dz / dist) * chaseSpd + wanderZ * 0.012;
+                if (!e.alertPlayed) {
+                  playGameSound(isZombieMode ? 'zombie' : 'enemyAlert');
+                  e.alertPlayed = true;
+                }
+              } else if (!active) {
+                e.group.position.x += wanderX * 0.012;
+                e.group.position.z += wanderZ * 0.012;
+                e.alertPlayed = false;
+              }
               e.group.rotation.y = Math.atan2(dx, dz);
 
               applySoldierAnimation(e, {
                 time: animTime,
-                moveSpeed: isZombieMode ? 1.15 : 0.85,
+                moveSpeed: active && dist > 2.5 ? (isZombieMode ? 0.95 : 0.72) : 0.12,
                 isZombie: isZombieMode,
                 firing: false,
                 recoil: 0,
                 phase: e.phase
               });
 
-              if (!state.inVehicle && dist < 2.3 && state.hp > 0) {
-                state.hp = Math.max(0, state.hp - dmgRate);
-                if (Math.floor(state.hp) % 8 === 0) {
-                  const flash = document.getElementById('damageFlash');
-                  flash.style.opacity = '0.8';
-                  setTimeout(() => { flash.style.opacity = '0'; }, 110);
-                }
+              if (!state.inVehicle && dist < 2.5 && state.hp > 0 && e.attackCooldown <= 0) {
+                e.attackCooldown = 1.0;
+                state.hp = Math.max(0, state.hp - dmgRate * 8);
+                playGameSound('playerHit');
+                const flash = document.getElementById('damageFlash');
+                flash.style.opacity = '0.65';
+                setTimeout(() => { flash.style.opacity = '0'; }, 120);
                 syncModeLabels();
                 if (state.hp <= 0) {
                   state.inGame = false;
