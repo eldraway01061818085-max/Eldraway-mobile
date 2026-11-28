@@ -149,6 +149,46 @@
       .menuArtwork img { object-fit:fill; }
     }
 
+
+    /* شاشة اللعب الجماعي */
+    .flowPanel {
+      display:none; position:absolute; inset:0; z-index:40; padding:clamp(14px,3vw,30px);
+      align-items:center; justify-content:center; flex-direction:column; gap:18px;
+      background:radial-gradient(circle at 50% 20%,rgba(35,65,98,.82),rgba(5,10,20,.97) 72%);
+      pointer-events:auto; overflow:auto;
+    }
+    .flowTitle { margin:0; color:#fbbf24; font-size:clamp(22px,4vw,34px); font-weight:900; text-shadow:0 3px 14px #000; }
+    .flowChoices { width:min(860px,96%); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,3vw,26px); }
+    .flowChoice {
+      min-height:clamp(190px,34vh,300px); display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:16px; border:1px solid rgba(251,191,36,.65); border-radius:22px; color:#fff;
+      background:linear-gradient(145deg,rgba(28,48,72,.96),rgba(8,17,31,.96));
+      box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 0 28px rgba(59,130,246,.10);
+      cursor:pointer; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+      touch-action:manipulation;
+    }
+    .flowChoice:active { transform:scale(.97); }
+    @media (hover:hover) { .flowChoice:hover { transform:translateY(-5px); border-color:#fde68a; box-shadow:0 18px 42px rgba(0,0,0,.52),0 0 24px rgba(245,158,11,.22); } }
+    .flowChoiceLabel { font-size:clamp(17px,2.5vw,24px); font-weight:900; color:#fff; text-shadow:0 2px 8px #000; }
+    .flowArt { width:clamp(112px,18vw,170px); height:clamp(112px,18vw,170px); display:grid; place-items:center; filter:drop-shadow(0 8px 16px rgba(0,0,0,.5)); animation:flowFloat 3.2s ease-in-out infinite; }
+    .flowChoice:nth-child(2) .flowArt { animation-delay:-1.5s; }
+    @keyframes flowFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
+    .flowArt svg { width:100%; height:100%; overflow:visible; }
+    .flowBack {
+      border:1px solid rgba(255,255,255,.24); border-radius:10px; padding:10px 24px;
+      color:#fff; background:rgba(15,23,42,.9); font-weight:800; cursor:pointer; touch-action:manipulation;
+    }
+    .flowFormCard {
+      width:min(480px,94%); padding:clamp(18px,4vw,28px); border:1px solid rgba(251,191,36,.55);
+      border-radius:18px; background:linear-gradient(145deg,#1e293b,#0b1220); box-shadow:0 18px 50px #0008;
+      text-align:center;
+    }
+    .flowFormCard h2 { margin:0 0 16px; color:#fbbf24; }
+    .flowInput { width:100%; padding:13px 14px; border-radius:10px; border:1px solid #64748b; background:#0f172a; color:#fff; font-size:16px; text-align:center; touch-action:auto; }
+    .flowNote { color:#cbd5e1; font-size:13px; line-height:1.8; margin:14px 0 0; }
+    .flowPrimary { margin-top:14px; border:0; border-radius:10px; padding:12px 24px; background:linear-gradient(90deg,#d97706,#fbbf24); color:#111827; font-weight:900; cursor:pointer; touch-action:manipulation; }
+    @media (max-width:560px) { .flowChoices { grid-template-columns:1fr; width:min(420px,94%); } .flowChoice { min-height:150px; flex-direction:row; } .flowArt { width:105px; height:105px; } }
+
     #damageFlash {
       position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
       background: radial-gradient(ellipse at center, transparent 35%, rgba(185, 28, 28, 0.72) 100%);
@@ -258,6 +298,62 @@
           <button class="modeTab" data-mode="zombie" type="button">بقاء الزومبي</button>
         </div>
       </div>
+
+
+      <section id="multiplayerPanel" class="flowPanel" aria-label="خيارات اللعب الجماعي">
+        <h1 class="flowTitle">لعب مباراة</h1>
+        <div class="flowChoices">
+          <button type="button" class="flowChoice" id="createRoomChoice">
+            <span class="flowArt" aria-hidden="true">
+              <svg viewBox="0 0 180 180" fill="none">
+                <defs><radialGradient id="earthGlow" cx="35%" cy="25%"><stop stop-color="#93c5fd"/><stop offset=".58" stop-color="#2563eb"/><stop offset="1" stop-color="#082f66"/></radialGradient><linearGradient id="earthRing" x1="20" y1="20" x2="160" y2="160"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs>
+                <ellipse cx="90" cy="151" rx="61" ry="12" fill="#020617" opacity=".55"/>
+                <circle cx="90" cy="83" r="61" stroke="url(#earthRing)" stroke-width="4" opacity=".9"/>
+                <circle cx="90" cy="83" r="53" fill="url(#earthGlow)" stroke="#bfdbfe" stroke-width="2"/>
+                <path d="M57 43l17-9 12 7-4 12-13 5-4 14-15-3-7-12 7-14 7 0zm49 1l18 4 10 14-8 10-13-3-8 10-12-8 5-14-7-8 15-5zm-27 52l15-9 14 8-3 17-13 14-13-8-6-13 6-9zm47 13l13-4 9 10-7 16-14-3-7-10 6-9z" fill="#86efac" opacity=".92"/>
+                <path d="M38 82c5-37 33-63 68-62M43 111c19 30 57 42 89 24" stroke="#dbeafe" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+                <path d="M90 28v110M37 83h106M58 37c18 28 18 64 0 92M122 37c-18 28-18 64 0 92" stroke="#bfdbfe" stroke-width="1.4" opacity=".48"/>
+                <circle cx="90" cy="83" r="70" stroke="#60a5fa" stroke-width="2" opacity=".35"/>
+              </svg>
+            </span>
+            <span class="flowChoiceLabel">إنشاء غرفة</span>
+          </button>
+          <button type="button" class="flowChoice" id="joinRoomChoice">
+            <span class="flowArt" aria-hidden="true">
+              <svg viewBox="0 0 180 180" fill="none">
+                <defs><linearGradient id="lensGlass" x1="40" y1="28" x2="120" y2="120"><stop stop-color="#dbeafe" stop-opacity=".92"/><stop offset=".48" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".62"/></linearGradient><linearGradient id="lensMetal" x1="30" y1="25" x2="140" y2="150"><stop stop-color="#fef3c7"/><stop offset=".45" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs>
+                <circle cx="75" cy="70" r="48" fill="url(#lensGlass)" stroke="url(#lensMetal)" stroke-width="12"/>
+                <circle cx="75" cy="70" r="34" stroke="#e0f2fe" stroke-width="2" opacity=".8"/>
+                <path d="M109 105l42 42" stroke="#020617" stroke-width="25" stroke-linecap="round"/>
+                <path d="M108 104l43 43" stroke="url(#lensMetal)" stroke-width="17" stroke-linecap="round"/>
+                <path d="M53 46c8-10 20-15 32-13" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+                <circle cx="75" cy="70" r="58" stroke="#60a5fa" stroke-width="2" opacity=".35"/>
+              </svg>
+            </span>
+            <span class="flowChoiceLabel">الانضمام إلى غرفة</span>
+          </button>
+        </div>
+        <button type="button" class="flowBack" id="multiplayerBackBtn">رجوع</button>
+      </section>
+
+      <section id="createRoomPanel" class="flowPanel" aria-label="إنشاء غرفة">
+        <div class="flowFormCard">
+          <h2>إنشاء غرفة</h2>
+          <p class="flowNote">واجهة إعداد الغرفة جاهزة. إنشاء غرفة أونلاين فعليًا يحتاج ربط خدمة غرف ومزامنة لاعبين.</p>
+          <button type="button" class="flowPrimary" id="createRoomConfirm">متابعة</button>
+        </div>
+        <button type="button" class="flowBack" id="createRoomBackBtn">رجوع</button>
+      </section>
+
+      <section id="joinRoomPanel" class="flowPanel" aria-label="الانضمام إلى غرفة">
+        <div class="flowFormCard">
+          <h2>الانضمام إلى غرفة</h2>
+          <input class="flowInput" id="roomCodeInput" type="text" maxlength="12" placeholder="اكتب كود الغرفة" autocomplete="off" />
+          <p class="flowNote">الانضمام الفعلي سيعمل بعد ربط نظام الغرف الأونلاين.</p>
+          <button type="button" class="flowPrimary" id="joinRoomConfirm">انضمام</button>
+        </div>
+        <button type="button" class="flowBack" id="joinRoomBackBtn">رجوع</button>
+      </section>
 
       <div id="statsModal" role="dialog" aria-modal="true" aria-label="إحصائيات الجولة">
         <div class="statsCard">
@@ -929,8 +1025,11 @@
       document.getElementById('soloPlayBtn').addEventListener('click', () => {
         state.mode = 'openworld';
         syncModeLabels();
-        state.inGame = true;
         document.getElementById('entryLobby').style.display = 'none';
+        document.getElementById('multiplayerPanel').style.display = 'none';
+        document.getElementById('createRoomPanel').style.display = 'none';
+        document.getElementById('joinRoomPanel').style.display = 'none';
+        state.inGame = true;
         document.getElementById('hud').style.display = 'block';
         onResize();
         resetRound();
@@ -948,12 +1047,37 @@
         camToggleBtn.textContent = state.thirdPersonView ? 'منظور أول' : 'منظور الشخصية';
       });
 
-      document.getElementById('playNowBtn').addEventListener('click', () => {
-        state.inGame = true;
+      const multiplayerPanel = document.getElementById('multiplayerPanel');
+      const createRoomPanel = document.getElementById('createRoomPanel');
+      const joinRoomPanel = document.getElementById('joinRoomPanel');
+      function showFlowPanel(panel) {
         document.getElementById('entryLobby').style.display = 'none';
-        document.getElementById('hud').style.display = 'block';
-        onResize();
-        resetRound();
+        multiplayerPanel.style.display = 'none';
+        createRoomPanel.style.display = 'none';
+        joinRoomPanel.style.display = 'none';
+        panel.style.display = 'flex';
+      }
+      document.getElementById('playNowBtn').addEventListener('click', () => {
+        showFlowPanel(multiplayerPanel);
+      });
+      document.getElementById('createRoomChoice').addEventListener('click', () => showFlowPanel(createRoomPanel));
+      document.getElementById('joinRoomChoice').addEventListener('click', () => showFlowPanel(joinRoomPanel));
+      document.getElementById('multiplayerBackBtn').addEventListener('click', () => {
+        multiplayerPanel.style.display = 'none';
+        document.getElementById('entryLobby').style.display = 'block';
+      });
+      document.getElementById('createRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
+      document.getElementById('joinRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
+      document.getElementById('createRoomConfirm').addEventListener('click', () => {
+        alert('واجهة إنشاء الغرفة جاهزة، لكن الغرف الأونلاين لم يتم ربطها بالخادم بعد.');
+      });
+      document.getElementById('joinRoomConfirm').addEventListener('click', () => {
+        const code = document.getElementById('roomCodeInput').value.trim();
+        if (!code) {
+          alert('اكتب كود الغرفة أولاً.');
+          return;
+        }
+        alert('تم استلام كود الغرفة. الانضمام الأونلاين يحتاج ربط خادم الغرف أولاً.');
       });
       document.getElementById('backLobbyBtn').addEventListener('click', enterLobbyView);
       document.getElementById('respawnBtn').addEventListener('click', resetRound);
