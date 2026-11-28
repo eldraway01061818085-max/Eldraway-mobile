@@ -1,7 +1,7 @@
 {
   "appId": "com.eldraway.mobilewarfare",
   "appName": "ELDRAWAY MOBILE WARFARE",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   },
