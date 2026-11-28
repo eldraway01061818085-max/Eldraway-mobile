@@ -1,0 +1,11 @@
+{
+  "appId": "com.eldraway.mobilewarfare",
+  "appName": "ELDRAWAY MOBILE WARFARE",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

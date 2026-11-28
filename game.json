@@ -1,0 +1,37 @@
+{
+  "gdVersion": {
+    "build": 99,
+    "major": 5,
+    "minor": 3,
+    "patch": 0
+  },
+  "properties": {
+    "name": "ELDRAWAY MOBILE WARFARE",
+    "packageName": "com.eldraway.mobilewarfare",
+    "version": "0.2.0-playtest",
+    "author": "Eldraway Team",
+    "windowWidth": 1280,
+    "windowHeight": 720,
+    "orientation": "landscape",
+    "scaleMode": "linear",
+    "adaptGameResolutionAtRuntime": true
+  },
+  "layouts": [
+    {
+      "name": "MainMenu",
+      "status": "active"
+    },
+    {
+      "name": "WarfareMode",
+      "status": "playtest"
+    },
+    {
+      "name": "OpenWorldVehiclesMode",
+      "status": "playtest"
+    },
+    {
+      "name": "ZombieSurvivalMode",
+      "status": "playtest"
+    }
+  ]
+}
