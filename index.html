@@ -273,6 +273,39 @@
       #orientationGate { display:flex !important; }
     }
 
+
+
+    /* تسجيل الدخول المحلي للعبة الدراوي */
+    #localAuthGate {
+      position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center;
+      padding:18px; background:radial-gradient(circle at 50% 20%,rgba(35,65,98,.94),rgba(5,10,20,.99) 72%);
+      pointer-events:auto; touch-action:manipulation;
+    }
+    #localAuthCard {
+      width:min(430px,94vw); padding:clamp(20px,4vw,30px); border:1px solid rgba(251,191,36,.68);
+      border-radius:20px; background:linear-gradient(145deg,#1e293b,#0b1220); box-shadow:0 20px 60px #000b;
+      text-align:center; color:#fff;
+    }
+    #localAuthCard h1 { margin:0 0 8px; color:#fbbf24; font-size:clamp(23px,4vw,30px); }
+    #localAuthCard p { margin:0 0 18px; color:#cbd5e1; font-size:13px; line-height:1.8; }
+    .localAuthInput {
+      display:block; width:100%; margin:10px 0; padding:13px 14px; border-radius:10px;
+      border:1px solid #64748b; background:#0f172a; color:#fff; font-size:16px; text-align:center;
+      touch-action:manipulation; user-select:text; -webkit-user-select:text;
+    }
+    #localAuthSubmit {
+      width:100%; margin-top:8px; border:0; border-radius:10px; padding:13px 18px;
+      color:#111827; background:linear-gradient(90deg,#d97706,#fbbf24); font-weight:900; font-size:16px;
+      cursor:pointer; touch-action:manipulation;
+    }
+    #localAuthMessage { min-height:24px; margin:12px 0 0 !important; color:#fde68a !important; }
+    #localPlayerBadge {
+      position:absolute; z-index:5; top:2.2%; left:2.2%; display:flex; align-items:center; gap:9px;
+      padding:8px 12px; border-radius:10px; border:1px solid rgba(253,230,138,.55);
+      color:#fff; background:rgba(10,15,25,.82); font-size:13px; font-weight:800;
+      pointer-events:auto; backdrop-filter:blur(5px);
+    }
+    #localLogoutBtn { border:1px solid rgba(255,255,255,.28); border-radius:7px; padding:5px 8px; color:#fff; background:#7f1d1d; font-size:11px; font-weight:800; cursor:pointer; touch-action:manipulation; }
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -301,9 +334,20 @@
     <p>من فضلك لفّ الموبايل بالعرض لتشغيل لعبة الدراوي. اللعب مش هيبدأ إلا في الوضع الأفقي.</p>
     <button type="button" id="orientationContinueBtn">تم تدوير الهاتف — متابعة</button>
   </div>
+  <section id="localAuthGate" role="dialog" aria-modal="true" aria-label="تسجيل الدخول إلى لعبة الدراوي">
+    <form id="localAuthCard" autocomplete="on">
+      <h1>الدراوي</h1>
+      <p id="localAuthIntro">أنشئ حسابك المحلي للعب على هذا الجهاز.</p>
+      <input class="localAuthInput" id="localAuthUsername" type="text" maxlength="20" minlength="3" placeholder="اسم اللاعب" autocomplete="username" required />
+      <input class="localAuthInput" id="localAuthPassword" type="password" minlength="6" maxlength="64" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" required />
+      <button id="localAuthSubmit" type="submit">إنشاء الحساب</button>
+      <p id="localAuthMessage" aria-live="polite"></p>
+    </form>
+  </section>
   <div id="stageFrame">
     <div id="gameViewport">
-      <div id="entryLobby" aria-label="القائمة الرئيسية">
+      <div id="entryLobby" aria-label="القائمة الرئيسية">\n        <div id="localPlayerBadge"><span>اللاعب: <b id="localPlayerName"></b></span><button id="localLogoutBtn" type="button">تسجيل خروج</button></div>
+
         <div class="menuArtwork" aria-hidden="true">
           <img src="menu-main.png" alt="" draggable="false" />
         </div>
@@ -483,6 +527,96 @@
   </div>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    // حساب محلي لهذا الجهاز فقط. لا يتم حفظ كلمة المرور كنص صريح.
+    (function () {
+      const ACCOUNT_KEY = 'eldraway_local_account_v1';
+      const SESSION_KEY = 'eldraway_local_session_v1';
+      const gate = document.getElementById('localAuthGate');
+      const form = document.getElementById('localAuthCard');
+      const usernameInput = document.getElementById('localAuthUsername');
+      const passwordInput = document.getElementById('localAuthPassword');
+      const submit = document.getElementById('localAuthSubmit');
+      const intro = document.getElementById('localAuthIntro');
+      const message = document.getElementById('localAuthMessage');
+      const playerName = document.getElementById('localPlayerName');
+      const badge = document.getElementById('localPlayerBadge');
+      const logout = document.getElementById('localLogoutBtn');
+      let account = null;
+      try { account = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch (e) { account = null; }
+
+      function showSignedIn(name) {
+        playerName.textContent = name;
+        badge.style.display = 'flex';
+        gate.style.display = 'none';
+      }
+      function showAuth() {
+        badge.style.display = 'none';
+        gate.style.display = 'flex';
+        const hasAccount = !!account;
+        intro.textContent = hasAccount
+          ? 'أدخل اسم اللاعب وكلمة المرور المحفوظين على هذا الجهاز.'
+          : 'أنشئ حسابك المحلي للعب على هذا الجهاز. الحساب لا ينتقل إلى هاتف آخر.';
+        submit.textContent = hasAccount ? 'تسجيل الدخول' : 'إنشاء الحساب';
+        passwordInput.autocomplete = hasAccount ? 'current-password' : 'new-password';
+      }
+      function toHex(bytes) {
+        return Array.from(new Uint8Array(bytes)).map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+      async function passwordHash(password, saltHex) {
+        if (!window.crypto || !crypto.subtle) throw new Error('ميزة التشفير غير متاحة في هذا الإصدار من التطبيق.');
+        const salt = new Uint8Array(saltHex.match(/.{2}/g).map(v => parseInt(v, 16)));
+        const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, key, 256);
+        return toHex(bits);
+      }
+      try {
+        const savedSession = localStorage.getItem(SESSION_KEY);
+        if (account && savedSession === account.username) showSignedIn(account.username);
+        else showAuth();
+      } catch (e) { showAuth(); }
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+        if (username.length < 3) { message.textContent = 'اسم اللاعب لازم يكون 3 أحرف على الأقل.'; return; }
+        if (password.length < 6) { message.textContent = 'كلمة المرور لازم تكون 6 أحرف على الأقل.'; return; }
+        submit.disabled = true;
+        submit.textContent = 'جارٍ التحقق...';
+        message.textContent = '';
+        try {
+          if (!account) {
+            const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+            const salt = toHex(saltBytes);
+            const hash = await passwordHash(password, salt);
+            account = { username, salt, hash, createdAt: Date.now() };
+            localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+          } else {
+            if (username.toLowerCase() !== String(account.username).toLowerCase()) throw new Error('اسم اللاعب غير صحيح.');
+            const hash = await passwordHash(password, account.salt);
+            if (hash !== account.hash) throw new Error('كلمة المرور غير صحيحة.');
+          }
+          localStorage.setItem(SESSION_KEY, account.username);
+          passwordInput.value = '';
+          showSignedIn(account.username);
+        } catch (error) {
+          message.textContent = error && error.message ? error.message : 'حصل خطأ. حاول مرة أخرى.';
+          showAuth();
+        } finally {
+          submit.disabled = false;
+          submit.textContent = account ? 'تسجيل الدخول' : 'إنشاء الحساب';
+        }
+      });
+      logout.addEventListener('click', function () {
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        passwordInput.value = '';
+        usernameInput.value = '';
+        showAuth();
+      });
+    })();
+  </script>
+
 
   <script>
     (function () {
