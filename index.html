@@ -1622,15 +1622,57 @@
           row.append(name, tag); list.appendChild(row);
         }
       });
-      document.getElementById('createRoomConfirm').addEventListener('click', () => {
+      let lanHosting = false;
+      document.getElementById('createRoomConfirm').addEventListener('click', async () => {
         const maxPlayers = Number(document.getElementById('roomMaxPlayers').value);
         const bots = Number(document.getElementById('roomBotCount').value);
         if (bots + 1 > maxPlayers) {
           alert('عدد البوتات مع المضيف أكبر من الحد الأقصى للاعبين. قلل عدد البوتات أو زوّد عدد اللاعبين.');
           return;
         }
-        alert('تم حفظ إعدادات الغرفة محليًا: ' + roomMapNames[roomSelectedMap] + '، الحد الأقصى ' + maxPlayers + '، البوتات ' + bots + '. ربط دخول لاعبين من أجهزة أخرى يحتاج خادم غرف أونلاين.');
+        const button = document.getElementById('createRoomConfirm');
+        const status = document.querySelector('#createRoomPanel .roomStatus');
+        if (lanHosting) {
+          status.textContent = 'الغرفة تعمل بالفعل على الشبكة المحلية.';
+          return;
+        }
+        if (!window.EldrawayLAN || typeof window.EldrawayLAN.startHost !== 'function') {
+          status.textContent = 'دعم LAN غير متاح. شغّل نسخة APK المبنية من آخر تحديث.';
+          return;
+        }
+        button.disabled = true;
+        button.textContent = 'جاري إنشاء الغرفة...';
+        try {
+          const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
+          const info = await window.EldrawayLAN.startHost({
+            roomName: 'غرفة ' + playerName,
+            map: roomSelectedMap
+          });
+          lanHosting = true;
+          status.textContent = 'الغرفة مفتوحة على نفس شبكة Wi-Fi — كود: ' + info.code + ' — IP: ' + info.ip + ' — عدد اللاعبين الفعليين حتى 10. البوتات إعداد محلي فقط حاليًا.';
+          button.textContent = 'الغرفة تعمل';
+        } catch (error) {
+          status.textContent = error?.message || 'تعذر إنشاء الغرفة المحلية.';
+          button.disabled = false;
+          button.textContent = 'إعادة المحاولة';
+        }
       });
+      if (window.EldrawayLAN && typeof window.EldrawayLAN.addListener === 'function') {
+        window.EldrawayLAN.addListener('playerJoined', (event) => {
+          const list = document.getElementById('roomPlayerList');
+          const row = document.createElement('div');
+          row.className = 'roomPlayerRow';
+          const name = document.createElement('span'); name.textContent = event.name || 'لاعب جديد';
+          const tag = document.createElement('em'); tag.textContent = 'متصل';
+          row.append(name, tag); list.appendChild(row);
+          const status = document.querySelector('#createRoomPanel .roomStatus');
+          status.textContent = 'انضم لاعب جديد. عدد اللاعبين المتصلين: ' + (event.players || list.children.length);
+        });
+        window.EldrawayLAN.addListener('playerLeft', (event) => {
+          const status = document.querySelector('#createRoomPanel .roomStatus');
+          status.textContent = 'غادر لاعب. عدد اللاعبين المتصلين: ' + (event.players || '—');
+        });
+      }
       document.querySelectorAll('.mapChoice').forEach((button) => {
         button.addEventListener('click', () => {
           selectedMap = button.dataset.map;
