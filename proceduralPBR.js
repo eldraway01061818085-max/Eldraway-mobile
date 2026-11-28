@@ -30,7 +30,6 @@ export function createDesertSandTextures(repeatX = 36, repeatY = 36) {
   bCtx.fillStyle = '#808080';
   bCtx.fillRect(0, 0, size, size);
 
-  // تموجات رملية متعرجة (Wind Ripples)
   for (let y = 0; y < size; y += 6) {
     const crest = Math.sin((y / size) * Math.PI * 22);
     cCtx.strokeStyle = crest > 0 ? 'rgba(255, 243, 210, 0.22)' : 'rgba(110, 72, 28, 0.20)';
@@ -54,7 +53,6 @@ export function createDesertSandTextures(repeatX = 36, repeatY = 36) {
     bCtx.stroke();
   }
 
-  // حبيبات رمل وذرات معدنية خفيفة
   for (let i = 0; i < 8500; i++) {
     const x = (i * 113) % size;
     const y = (i * 197) % size;
