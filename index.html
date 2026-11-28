@@ -251,11 +251,12 @@
     .roomSessionPanel { align-items:stretch; justify-content:flex-start; gap:clamp(10px,2vh,18px); padding:clamp(12px,2.5vw,28px); }
     .roomSessionHead { display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; }
     .roomSessionHead h1 { margin:0; color:#fbbf24; font-size:clamp(20px,3vw,32px); }
-    .roomSessionTop { display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,.72fr); gap:14px; min-height:0; }
+    .roomSessionTop { position:relative; display:flex; align-items:stretch; justify-content:center; min-height:150px; }
     .roomCodeCard,.roomSessionPlayers,.roomSessionMap,.roomSessionSettings { border:1px solid rgba(251,191,36,.5); border-radius:15px; padding:clamp(12px,2vw,20px); background:rgba(10,18,32,.9); }
-    .roomCodeCard { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:130px; }
+    .roomCodeCard { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:130px; width:min(560px,68%); }
     .roomCodeCard small { color:#cbd5e1; font-size:12px; }
     .roomCodeCard strong { color:#fde68a; font-size:clamp(28px,5vw,48px); letter-spacing:5px; direction:ltr; margin:5px 0; }
+    .roomSessionPlayers { position:absolute; top:0; right:0; width:min(300px,28%); min-height:100%; }
     .roomSessionPlayers h3,.roomSessionMap h3 { margin:0 0 10px; color:#fde68a; font-size:clamp(15px,2vw,20px); }
     .roomSessionPlayerList { display:flex; flex-direction:column; gap:7px; max-height:20vh; overflow:auto; }
     .roomSessionMap { flex:1; min-height:0; }
@@ -269,7 +270,7 @@
     .roomSessionActions button { margin:0; }
     .roomCodeJoin { display:flex; align-items:center; gap:8px; width:min(560px,100%); }
     .roomCodeJoin .flowInput { flex:1; min-width:0; text-transform:uppercase; }
-    @media(max-width:650px) { .roomSessionTop { grid-template-columns:1fr; } .roomSessionPlayers { order:-1; } .roomSessionPlayerList { max-height:13vh; } .roomSessionSettings { grid-template-columns:1fr 1fr; } }
+    @media(max-width:650px) { .roomSessionTop { display:flex; flex-direction:column; gap:10px; } .roomCodeCard { width:100%; } .roomSessionPlayers { position:static; width:100%; order:-1; } .roomSessionPlayerList { max-height:13vh; } .roomSessionSettings { grid-template-columns:1fr 1fr; } }
     
     #damageFlash {
       position: absolute; inset: 0; z-index: 14; pointer-events: none; opacity: 0;
