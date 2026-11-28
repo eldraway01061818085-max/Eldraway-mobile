@@ -256,6 +256,23 @@
     }
     #fireBtn { width: 86px; height: 86px; background: rgba(220, 38, 38, 0.94); border-color: #fecaca; font-size: 14px; }
     #vehBtn { display: none; background: rgba(2, 132, 199, 0.94); border-color: #bae6fd; }
+
+    /* قفل اللعب على الوضع الأفقي في نسخة الويب */
+    #orientationGate {
+      display:none; position:fixed; inset:0; z-index:99999; align-items:center; justify-content:center;
+      flex-direction:column; gap:18px; padding:24px; text-align:center; color:#fff;
+      background:radial-gradient(circle at 50% 25%,#263d59,#070d18 72%);
+      pointer-events:auto; touch-action:manipulation;
+    }
+    #orientationGate .rotateIcon { font-size:clamp(64px,16vw,100px); line-height:1; filter:drop-shadow(0 0 18px rgba(251,191,36,.45)); animation:rotatePhone 1.8s ease-in-out infinite; }
+    #orientationGate h2 { margin:0; color:#fbbf24; font-size:clamp(23px,5vw,34px); }
+    #orientationGate p { margin:0; max-width:420px; color:#e2e8f0; line-height:1.9; font-size:15px; }
+    #orientationGate button { border:1px solid #fde68a; border-radius:12px; padding:13px 25px; color:#111827; font-size:16px; font-weight:900; background:linear-gradient(90deg,#d97706,#fbbf24); cursor:pointer; touch-action:manipulation; }
+    @keyframes rotatePhone { 0%,100%{transform:rotate(0deg)} 45%,65%{transform:rotate(90deg)} }
+    @media (orientation:portrait) {
+      #orientationGate { display:flex !important; }
+    }
+
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -277,6 +294,13 @@
   </script>
 </head>
 <body>
+
+  <div id="orientationGate" role="dialog" aria-modal="true" aria-label="يجب تدوير الهاتف للوضع الأفقي">
+    <div class="rotateIcon" aria-hidden="true">📱</div>
+    <h2>الوضع الأفقي إجباري</h2>
+    <p>من فضلك لفّ الموبايل بالعرض لتشغيل لعبة الدراوي. اللعب مش هيبدأ إلا في الوضع الأفقي.</p>
+    <button type="button" id="orientationContinueBtn">تم تدوير الهاتف — متابعة</button>
+  </div>
   <div id="stageFrame">
     <div id="gameViewport">
       <div id="entryLobby" aria-label="القائمة الرئيسية">
@@ -459,6 +483,39 @@
   </div>
 
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+    (function () {
+      const gate = document.getElementById('orientationGate');
+      const continueBtn = document.getElementById('orientationContinueBtn');
+      function isPortrait() {
+        return window.matchMedia && window.matchMedia('(orientation: portrait)').matches;
+      }
+      function refreshOrientationGate() {
+        if (gate) gate.style.display = isPortrait() ? 'flex' : 'none';
+      }
+      async function requestLandscapeFromTap() {
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (e) {}
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            await screen.orientation.lock('landscape');
+          }
+        } catch (e) {}
+        refreshOrientationGate();
+      }
+      if (continueBtn) continueBtn.addEventListener('click', requestLandscapeFromTap);
+      window.addEventListener('orientationchange', refreshOrientationGate);
+      window.addEventListener('resize', refreshOrientationGate);
+      document.addEventListener('fullscreenchange', refreshOrientationGate);
+      window.addEventListener('load', refreshOrientationGate);
+      refreshOrientationGate();
+    })();
+  </script>
+
   <script>
     (function () {
       const viewport = document.getElementById('gameViewport');
