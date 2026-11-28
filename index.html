@@ -1130,7 +1130,7 @@
       }
 
       const hero = buildWarfareSoldier({ isZombie: false, isPlayer: true });
-      hero.group.position.set(-4.2, 0, 15.5);
+      hero.group.position.set(-4.2, 0, 5.2);
       hero.group.rotation.y = 0.42;
       scene.add(hero.group);
 
@@ -1161,7 +1161,7 @@
         vehicleGroup.add(w);
         wheels.push(w);
       }
-      vehicleGroup.position.set(6.5, 0, 13.5);
+      vehicleGroup.position.set(-9.2, 0, 8.5);
       vehicleGroup.rotation.y = -0.35;
       scene.add(vehicleGroup);
 
@@ -1171,7 +1171,7 @@
       const towerWood = new THREE.MeshStandardMaterial({ color:0x76502f, roughness:.92 });
       const towerDark = new THREE.MeshStandardMaterial({ color:0x3b2a1d, roughness:.9 });
       const towerTop = new THREE.MeshStandardMaterial({ color:0x9b7042, roughness:.88 });
-      const towerX = -14, towerZ = 1;
+      const towerX = 10.5, towerZ = -1;
       const towerLegs = [];
       for (const [dx,dz] of [[-2.1,-2.1],[2.1,-2.1],[-2.1,2.1],[2.1,2.1]]) {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(.34,7.4,.34),towerWood);
@@ -1216,7 +1216,7 @@
       for(let i=0;i<4;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(5.7,.055,.18),rotorBladeMat);blade.rotation.y=i*Math.PI/2;blade.position.x=0;rotorHub.add(blade);}
       const tailRotor = new THREE.Group(); tailRotor.position.set(-4.65,.55,.16); helicopter.add(tailRotor);
       for(let i=0;i<3;i++){const blade=new THREE.Mesh(new THREE.BoxGeometry(.12,1.2,.07),rotorBladeMat);blade.rotation.z=i*Math.PI/3;tailRotor.add(blade);}
-      helicopter.position.set(2.5,12,-8); helicopter.rotation.y=-.2; helicopter.scale.setScalar(1.05);
+      helicopter.position.set(-1.5,11,-13); helicopter.rotation.y=-.2; helicopter.scale.setScalar(1.05);
       lobbySet.add(helicopter);
 
       const windCount=150, windPositions=new Float32Array(windCount*3), windSpeeds=new Float32Array(windCount);
@@ -1658,6 +1658,9 @@
         vehBtn.style.display = (state.inGame && (state.inVehicle || distToVeh < 10.0)) ? 'inline-block' : 'none';
 
         if (!state.inGame) {
+          // كادر سينمائي مخصص للقائمة: يضع المجسمات أمام الكاميرا بدل خلفها.
+          camera.position.set(Math.sin(animTime*.12)*.45, 6.2 + Math.sin(animTime*.2)*.12, 27);
+          camera.lookAt(0, 4.2, 0);
           applySoldierAnimation(hero, {
             time: animTime,
             moveSpeed: 0,
