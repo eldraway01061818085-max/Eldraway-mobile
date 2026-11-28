@@ -34,7 +34,8 @@ public class LocalLanPlugin extends Plugin {
     private static final String TAG = "EldrawayLAN";
     private static final int TCP_PORT = 47831;
     private static final int DISCOVERY_PORT = 47832;
-    private static final int MAX_PLAYERS = 10;
+    private static final int DEFAULT_MAX_PLAYERS = 10;
+    private volatile int roomMaxPlayers = DEFAULT_MAX_PLAYERS;
 
     private final ExecutorService workers = Executors.newCachedThreadPool();
     private final Map<String, ClientConnection> clients = new ConcurrentHashMap<>();
@@ -61,6 +62,7 @@ public class LocalLanPlugin extends Plugin {
         if (hosting) { call.resolve(hostInfo()); return; }
         roomName = call.getString("roomName", "غرفة الدراوي");
         roomMap = call.getString("map", "desert");
+        roomMaxPlayers = Math.max(2, Math.min(12, call.getInt("maxPlayers", DEFAULT_MAX_PLAYERS)));
         roomCode = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         try {
             server = new ServerSocket(TCP_PORT, 20, InetAddress.getByName("0.0.0.0"));
@@ -103,7 +105,7 @@ public class LocalLanPlugin extends Plugin {
                             item.put("code", id);
                             item.put("map", data.optString("map", "desert"));
                             item.put("players", data.optInt("players", 1));
-                            item.put("maxPlayers", MAX_PLAYERS);
+                            item.put("maxPlayers", data.optInt("maxPlayers", DEFAULT_MAX_PLAYERS));
                             item.put("ip", packet.getAddress().getHostAddress());
                             item.put("port", TCP_PORT);
                             found.put(item);
@@ -187,7 +189,7 @@ public class LocalLanPlugin extends Plugin {
         result.put("name", roomName);
         result.put("map", roomMap);
         result.put("players", 1 + clients.size());
-        result.put("maxPlayers", MAX_PLAYERS);
+        result.put("maxPlayers", roomMaxPlayers);
         return result;
     }
 
@@ -209,9 +211,9 @@ public class LocalLanPlugin extends Plugin {
             BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), "UTF-8"));
             String first = reader.readLine();
             JSONObject hello = new JSONObject(first == null ? "{}" : first);
-            if (!"hello".equals(hello.optString("type")) || 1 + clients.size() >= MAX_PLAYERS) {
+            if (!"hello".equals(hello.optString("type")) || 1 + clients.size() >= roomMaxPlayers) {
                 JSONObject denied = new JSONObject(); denied.put("accepted", false);
-                denied.put("reason", "الغرفة وصلت للحد الأقصى (10 لاعبين).");
+                denied.put("reason", "الغرفة وصلت للحد الأقصى (" + roomMaxPlayers + " لاعبين).");
                 writer.write(denied.toString()); writer.newLine(); writer.flush(); socket.close(); return;
             }
             String id = UUID.randomUUID().toString().substring(0, 8);
@@ -271,7 +273,7 @@ public class LocalLanPlugin extends Plugin {
                 if (!"ELDRAWAY_DISCOVER_V1".equals(text)) continue;
                 JSONObject response = new JSONObject();
                 response.put("name", roomName); response.put("code", roomCode);
-                response.put("map", roomMap); response.put("players", 1 + clients.size());
+                response.put("map", roomMap); response.put("players", 1 + clients.size()); response.put("maxPlayers", roomMaxPlayers);
                 byte[] bytes = response.toString().getBytes("UTF-8");
                 discoverySocket.send(new DatagramPacket(bytes, bytes.length, request.getAddress(), request.getPort()));
             }
