@@ -576,7 +576,28 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    // تحميل Three.js من مصدر احتياطي قبل بدء محرك اللعبة، حتى لا تبقى الشاشة سوداء إذا تعطل المصدر الأول.
+    window.__threeReady = (async function () {
+      const sources = [
+        'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js',
+        'https://unpkg.com/three@0.160.0/build/three.min.js'
+      ];
+      for (const src of sources) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = () => { script.remove(); reject(new Error('تعذر تحميل محرك الرسوم')); };
+            document.head.appendChild(script);
+          });
+          if (window.THREE && window.THREE.WebGLRenderer) return true;
+        } catch (error) { console.warn('Three.js source failed:', src, error); }
+      }
+      throw new Error('تعذر تحميل مكتبة الرسوم ثلاثية الأبعاد من المصدرين');
+    })();
+  </script>
   <script src="./lan-bridge.bundle.js"></script>
   <script>
     // حساب محلي لهذا الجهاز فقط. لا يتم حفظ كلمة المرور كنص صريح.
@@ -702,8 +723,11 @@
   </script>
 
   <script>
-    (function () {
-      const viewport = document.getElementById('gameViewport');
+    (async function () {
+      try {
+        await window.__threeReady;
+        const THREE = window.THREE;
+        const viewport = document.getElementById('gameViewport');
       function getDims() {
         return {
           w: Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280),
@@ -1799,6 +1823,13 @@
         renderer.render(scene, camera);
       }
       loop();
+      } catch (error) {
+        console.error('ELDRAWAY 3D startup failed:', error);
+        const notice = document.createElement('div');
+        notice.textContent = 'تعذر تحميل مشهد 3D. تأكد من اتصال الإنترنت ثم أعد تحميل اللعبة.';
+        notice.style.cssText = 'position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:12px;background:#7f1d1d;color:#fff;border:1px solid #fecaca;border-radius:10px;text-align:center;font-weight:700;direction:rtl';
+        document.getElementById('gameViewport')?.appendChild(notice);
+      }
     })();
   </script>
 </body>
