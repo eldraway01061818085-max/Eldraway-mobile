@@ -53,8 +53,8 @@ jobs:
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          pattern = r'(<activity\\b[^>]*\\bandroid:name="[^"]+"[^>]*)(>)'
-          s2, n = re.subn(pattern, lambda m: re.sub(r'\\s+android:screenOrientation="[^"]+"', '', m.group(1)) + ' android:screenOrientation="landscape"' + m.group(2), s, count=1)
+          pattern = r'(<activity\b[^>]*\bandroid:name="[^"]+"[^>]*)(>)'
+          s2, n = re.subn(pattern, lambda m: re.sub(r'\s+android:screenOrientation="[^"]+"', '', m.group(1)) + ' android:screenOrientation="landscape"' + m.group(2), s, count=1)
           if n != 1:
               raise SystemExit("Could not find the main Android activity in AndroidManifest.xml")
           p.write_text(s2)
