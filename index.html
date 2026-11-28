@@ -1646,10 +1646,11 @@
           const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
           const info = await window.EldrawayLAN.startHost({
             roomName: 'غرفة ' + playerName,
-            map: roomSelectedMap
+            map: roomSelectedMap,
+            maxPlayers: maxPlayers
           });
           lanHosting = true;
-          status.textContent = 'الغرفة مفتوحة على نفس شبكة Wi-Fi — كود: ' + info.code + ' — IP: ' + info.ip + ' — عدد اللاعبين الفعليين حتى 10. البوتات إعداد محلي فقط حاليًا.';
+          status.textContent = 'الغرفة مفتوحة على نفس شبكة Wi-Fi — كود: ' + info.code + ' — IP: ' + info.ip + ' — الحد الأقصى: ' + info.maxPlayers + '. البوتات إعداد محلي فقط حاليًا.';
           button.textContent = 'الغرفة تعمل';
         } catch (error) {
           status.textContent = error?.message || 'تعذر إنشاء الغرفة المحلية.';
