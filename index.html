@@ -306,6 +306,29 @@
       pointer-events:auto; backdrop-filter:blur(5px);
     }
     #localLogoutBtn { border:1px solid rgba(255,255,255,.28); border-radius:7px; padding:5px 8px; color:#fff; background:#7f1d1d; font-size:11px; font-weight:800; cursor:pointer; touch-action:manipulation; }
+
+    /* اختيار خرائط اللعب */
+    #mapSelectPanel { z-index:42; }
+    .mapSelectTitle { margin:0; color:#fbbf24; font-size:clamp(24px,4vw,34px); text-align:center; }
+    .mapSelectHint { margin:-8px 0 0; color:#cbd5e1; text-align:center; font-size:13px; }
+    .mapChoices { width:min(1000px,96%); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(8px,1.8vw,16px); }
+    .mapChoice { min-width:0; padding:0 0 12px; overflow:hidden; border:2px solid rgba(255,255,255,.18); border-radius:14px; color:#fff; background:#111827; cursor:pointer; touch-action:manipulation; }
+    .mapChoice.selected { border-color:#fbbf24; box-shadow:0 0 0 2px rgba(251,191,36,.25),0 8px 24px #0008; }
+    .mapThumb { position:relative; height:clamp(90px,18vh,155px); overflow:hidden; background:#334155; }
+    .mapThumb:before,.mapThumb:after { content:""; position:absolute; display:block; }
+    .mapThumb.desert { background:linear-gradient(#7ec5e8 0 48%,#d6a65e 49% 100%); }
+    .mapThumb.desert:before { width:130%; height:58%; left:-12%; bottom:-20%; border-radius:50%; background:#e9c27f; box-shadow:90px -18px 0 #c9944e,-90px -8px 0 #b9803f; }
+    .mapThumb.zombie { background:linear-gradient(#253342,#4b5145 55%,#222b27); }
+    .mapThumb.zombie:before { width:34%; height:72%; left:15%; bottom:0; background:#77776b; clip-path:polygon(15% 0,85% 0,100% 100%,0 100%); box-shadow:120px 14px 0 #454d49; }
+    .mapThumb.zombie:after { width:5px; height:75%; right:22%; bottom:0; background:#171d19; transform:rotate(12deg); box-shadow:-12px 18px 0 -1px #171d19,12px 28px 0 -1px #171d19; }
+    .mapThumb.forest { background:linear-gradient(#8bc5d8,#c6d6a0 58%,#385b36 59%); }
+    .mapThumb.forest:before { width:0;height:0;left:12%;bottom:0;border-left:35px solid transparent;border-right:35px solid transparent;border-bottom:110px solid #245b37; filter:drop-shadow(65px 12px 0 #367447) drop-shadow(130px 3px 0 #1e4930); }
+    .mapThumb.building { background:linear-gradient(#8eb2c4,#657985 58%,#343c43 59%); }
+    .mapThumb.building:before { width:25%;height:80%;left:10%;bottom:0;background:repeating-linear-gradient(0deg,#9ba5a8 0 12px,#5e6c73 13px 16px);box-shadow:95px 18px 0 #77868b,190px 5px 0 #4d5b63; }
+    .mapChoice strong { display:block; padding:10px 5px 0; font-size:clamp(13px,1.8vw,17px); }
+    .mapChoice small { display:block; padding:3px 6px 0; color:#cbd5e1; font-size:11px; }
+    .mapSelectActions { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+    @media(max-width:680px) { .mapChoices { grid-template-columns:repeat(2,minmax(0,1fr)); } .mapThumb { height:clamp(85px,17vh,125px); } }
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -367,6 +390,21 @@
         </div>
       </div>
 
+
+      <section id="mapSelectPanel" class="flowPanel" aria-label="اختيار خريطة">
+        <h1 class="mapSelectTitle">اختر الخريطة</h1>
+        <p class="mapSelectHint">اختار ساحة اللعب اللي تحب تبدأ فيها</p>
+        <div class="mapChoices">
+          <button type="button" class="mapChoice selected" data-map="desert"><span class="mapThumb desert"></span><strong>الصحراء</strong><small>كثبان وصخور ومخابئ</small></button>
+          <button type="button" class="mapChoice" data-map="zombie"><span class="mapThumb zombie"></span><strong>مدينة الزومبي</strong><small>أطلال وأجواء ضبابية</small></button>
+          <button type="button" class="mapChoice" data-map="forest"><span class="mapThumb forest"></span><strong>الغابة</strong><small>أشجار وتلال ومسارات</small></button>
+          <button type="button" class="mapChoice" data-map="building"><span class="mapThumb building"></span><strong>المبنى الكبير</strong><small>مبانٍ وساحة حضرية</small></button>
+        </div>
+        <div class="mapSelectActions">
+          <button type="button" class="flowPrimary" id="startSelectedMapBtn">ابدأ اللعب</button>
+          <button type="button" class="flowBack" id="mapSelectBackBtn">رجوع</button>
+        </div>
+      </section>
 
       <section id="multiplayerPanel" class="flowPanel" aria-label="خيارات اللعب الجماعي">
         <h1 class="flowTitle">لعب مباراة</h1>
@@ -664,6 +702,7 @@
         inGame: false,
         thirdPersonView: false,
         mode: 'warfare',
+        map: 'desert',
         gfx: 'high',
         sensitivity: 1.1,
         weapon: 'P90',
@@ -805,60 +844,112 @@
       sunLight.shadow.camera.bottom = -sc;
       scene.add(sunLight);
 
-      const sandMap = createRealisticSandMap();
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(260, 260),
-        new THREE.MeshStandardMaterial({ map: sandMap, roughness: 0.9, metalness: 0.03 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
-      scene.add(ground);
+      let colliders = [];
+      let activeMapRoot = null;
+      const mapCache = {};
+      const mapVisuals = {
+        desert: { sky: 0x8ecae6, fog: 0xe9d3a8, density: 0.0042 },
+        zombie: { sky: 0x273443, fog: 0x46534b, density: 0.009 },
+        forest: { sky: 0x9bc9d8, fog: 0xb7c9a0, density: 0.0058 },
+        building: { sky: 0x91a9b8, fog: 0x9aa6a9, density: 0.0048 }
+      };
 
-      const duneMat = new THREE.MeshStandardMaterial({ color: 0xcfa263, roughness: 0.92, metalness: 0.02 });
-      const duneDefs = [
-        [-34, 1.8, -28, 22, 3.6, 16],
-        [38, 2.3, -24, 25, 4.4, 18],
-        [30, 1.5, 28, 18, 3.0, 15],
-        [-38, 2.0, 25, 22, 3.8, 16]
-      ];
-      for (const [x, y, z, rx, ry, rz] of duneDefs) {
-        const dMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), duneMat);
-        dMesh.scale.set(rx, ry, rz);
-        dMesh.position.set(x, y, z);
-        dMesh.receiveShadow = true;
-        scene.add(dMesh);
+      function buildMapScene(mapId) {
+        const root = new THREE.Group();
+        const mapColliders = [];
+        const addBox = (x, y, z, w, h, d, color, solid = true) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.86 }));
+          mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; root.add(mesh);
+          if (solid) mapColliders.push({ mesh, halfW: w / 2 + 0.85, halfD: d / 2 + 0.85 });
+          return mesh;
+        };
+        const addGround = (color, roughness = 0.94) => {
+          const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color, roughness }));
+          groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; root.add(groundMesh);
+        };
+
+        if (mapId === 'desert') {
+          const sandMap = createRealisticSandMap();
+          const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: sandMap, roughness: 0.9, metalness: 0.03 }));
+          groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; root.add(groundMesh);
+          const duneMat = new THREE.MeshStandardMaterial({ color: 0xcfa263, roughness: 0.92 });
+          for (const [x,y,z,rx,ry,rz] of [[-34,1.8,-28,22,3.6,16],[38,2.3,-24,25,4.4,18],[30,1.5,28,18,3,15],[-38,2,25,22,3.8,16]]) {
+            const dune = new THREE.Mesh(new THREE.SphereGeometry(1,24,16),duneMat); dune.scale.set(rx,ry,rz); dune.position.set(x,y,z); dune.receiveShadow=true; root.add(dune);
+          }
+          const rockMat = new THREE.MeshStandardMaterial({ color:0x8f7351, roughness:0.88 });
+          for (const [x,y,z,r] of [[-9,.8,12,1.6],[16,1.1,6,2.1],[-22,1.2,2,2.3],[6,.9,-22,1.8]]) {
+            const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),rockMat); rock.scale.set(1.3,.75,1.1); rock.position.set(x,y,z); rock.castShadow=true; root.add(rock);
+          }
+          addBox(-14,2.8,3,7.5,5.6,7.5,0xa6865e);
+          addBox(15,3.8,-5,8.5,7.6,7.5,0xa6865e);
+          addBox(0,1.6,-14,14,3.2,2.5,0x7c6548);
+          addBox(-18,2.2,-16,8.5,4.4,6.5,0x7c6548);
+        } else if (mapId === 'forest') {
+          addGround(0x405b32);
+          const hillMat = new THREE.MeshStandardMaterial({ color:0x587b3c, roughness:1 });
+          for (const [x,z,r] of [[-38,-25,19],[36,-30,22],[-32,34,20],[42,30,18]]) {
+            const hill = new THREE.Mesh(new THREE.SphereGeometry(1,20,14),hillMat); hill.scale.set(r,3.2,r*.8); hill.position.set(x,1.2,z); root.add(hill);
+          }
+          const trunkMat = new THREE.MeshStandardMaterial({color:0x59402a,roughness:1});
+          const leafMats = [0x1d5633,0x286b3c,0x397b42].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+          const trees = [[-28,-22],[-12,-34],[12,-31],[31,-20],[43,-2],[-42,8],[-29,29],[-8,37],[18,34],[39,26],[-43,-35],[5,-8],[30,9],[-34,-3]];
+          trees.forEach(([x,z],i)=>{
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.45,.7,5,8),trunkMat); trunk.position.set(x,2.5,z); trunk.castShadow=true; root.add(trunk);
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(3.2,8,9),leafMats[i%leafMats.length]); crown.position.set(x,7,z); crown.castShadow=true; root.add(crown);
+            mapColliders.push({mesh:trunk,halfW:1.15,halfD:1.15});
+          });
+          const rockMat = new THREE.MeshStandardMaterial({color:0x737b68,roughness:1});
+          for(const [x,z] of [[-8,8],[18,18],[-19,-5],[8,-20]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(2,1),rockMat);rock.scale.set(1.5,.65,1);rock.position.set(x,1,z);root.add(rock);}
+          addBox(-3,1.4,-10,10,2.8,2.2,0x6d5940);
+        } else if (mapId === 'zombie') {
+          addGround(0x343d35);
+          const rubbleMat = new THREE.MeshStandardMaterial({color:0x555c57,roughness:1});
+          for(const [x,z,r] of [[-32,-25,4],[34,-28,5],[-38,30,5],[35,32,4],[0,-40,3]]){const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),rubbleMat);rubble.scale.set(1.4,.55,1);rubble.position.set(x,.8,z);root.add(rubble);}
+          addBox(-19,2.4,-5,10,4.8,7,0x515a56);
+          addBox(19,3.2,-15,12,6.4,8,0x454e4a);
+          addBox(0,1.5,-28,18,3,2,0x626b65);
+          addBox(-30,1.4,22,13,2.8,3,0x48514c);
+          addBox(29,1.7,18,10,3.4,3,0x59615b);
+          const deadMat = new THREE.MeshStandardMaterial({color:0x292d29,roughness:1});
+          for(const [x,z] of [[-40,-8],[38,5],[-12,38],[13,-38]]){
+            const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.3,.65,7,7),deadMat);trunk.position.set(x,3.5,z);trunk.rotation.z=.12;root.add(trunk);
+            const branch=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,4,6),deadMat);branch.position.set(x+1.1,5,z);branch.rotation.z=-.8;root.add(branch);
+          }
+        } else {
+          addGround(0x626a6d);
+          const road = new THREE.Mesh(new THREE.PlaneGeometry(38,260),new THREE.MeshStandardMaterial({color:0x30383d,roughness:.95}));
+          road.rotation.x=-Math.PI/2; road.position.y=.025; root.add(road);
+          const sideRoad = new THREE.Mesh(new THREE.PlaneGeometry(260,30),new THREE.MeshStandardMaterial({color:0x3b4449,roughness:.95}));
+          sideRoad.rotation.x=-Math.PI/2; sideRoad.position.y=.03; root.add(sideRoad);
+          addBox(-42,9,-25,18,18,18,0x879397);
+          addBox(43,12,-30,20,24,20,0x737f84);
+          addBox(-48,7,32,16,14,18,0x9aa2a2);
+          addBox(48,8,35,18,16,18,0x657278);
+          addBox(-24,2,-4,7,4,7,0x788589);
+          addBox(25,2,7,8,4,8,0x879194);
+          addBox(0,1.3,-43,24,2.6,3,0x505b60);
+          addBox(-12,1.1,28,3,2.2,10,0x4e5b60);
+          addBox(14,1.1,-20,3,2.2,10,0x4e5b60);
+        }
+        return { root, colliders: mapColliders };
       }
 
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0x8f7351, roughness: 0.88, metalness: 0.06 });
-      const rockSpots = [
-        [-9, 0.8, 12, 1.6], [16, 1.1, 6, 2.1], [-22, 1.2, 2, 2.3], [6, 0.9, -22, 1.8]
-      ];
-      for (const [rx, ry, rz, rad] of rockSpots) {
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), rockMat);
-        rock.scale.set(1.3, 0.75, 1.1);
-        rock.position.set(rx, ry, rz);
-        rock.castShadow = true;
-        rock.receiveShadow = true;
-        scene.add(rock);
+      function applyMap(mapId) {
+        const id = mapVisuals[mapId] ? mapId : 'desert';
+        if (activeMapRoot) activeMapRoot.visible = false;
+        if (!mapCache[id]) {
+          mapCache[id] = buildMapScene(id);
+          scene.add(mapCache[id].root);
+        }
+        activeMapRoot = mapCache[id].root;
+        activeMapRoot.visible = true;
+        colliders = mapCache[id].colliders;
+        scene.background.setHex(mapVisuals[id].sky);
+        scene.fog.color.setHex(mapVisuals[id].fog);
+        scene.fog.density = mapVisuals[id].density;
+        state.map = id;
       }
-
-      const bldgMat = new THREE.MeshStandardMaterial({ color: 0xa6865e, roughness: 0.82, metalness: 0.1 });
-      const bunkerMat = new THREE.MeshStandardMaterial({ color: 0x7c6548, roughness: 0.85, metalness: 0.12 });
-      const bldgSpecs = [
-        [-14, 2.8, 3, 7.5, 5.6, 7.5, bldgMat],
-        [15, 3.8, -5, 8.5, 7.6, 7.5, bldgMat],
-        [0, 1.6, -14, 14, 3.2, 2.5, bunkerMat],
-        [-18, 2.2, -16, 8.5, 4.4, 6.5, bunkerMat]
-      ];
-      const colliders = [];
-      for (const [x, y, z, w, h, dep, mat] of bldgSpecs) {
-        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, dep), mat);
-        box.position.set(x, y, z);
-        box.castShadow = true;
-        box.receiveShadow = true;
-        scene.add(box);
-        colliders.push({ mesh: box, halfW: w / 2 + 0.85, halfD: dep / 2 + 0.85 });
-      }
+      applyMap('desert');
 
       // شخصية عسكرية واقعية بزي الجيش وخوذة تكتيكية ومعدات وبندقية مفصلة
       function buildWarfareSoldier(options) {
@@ -1213,17 +1304,14 @@
       }
       document.getElementById('openStatsBtn').addEventListener('click', showRoundStats);
       document.getElementById('closeStatsBtn').addEventListener('click', () => { statsModal.style.display = 'none'; });
+      let mapSelectionContext = 'solo';
+      let selectedMap = 'desert';
       document.getElementById('soloPlayBtn').addEventListener('click', () => {
-        state.mode = 'openworld';
-        syncModeLabels();
-        document.getElementById('entryLobby').style.display = 'none';
-        document.getElementById('multiplayerPanel').style.display = 'none';
-        document.getElementById('createRoomPanel').style.display = 'none';
-        document.getElementById('joinRoomPanel').style.display = 'none';
-        state.inGame = true;
-        document.getElementById('hud').style.display = 'block';
-        onResize();
-        resetRound();
+        mapSelectionContext = 'solo';
+        selectedMap = state.map || 'desert';
+        document.querySelectorAll('.mapChoice').forEach((b) => b.classList.toggle('selected', b.dataset.map === selectedMap));
+        document.getElementById('startSelectedMapBtn').textContent = 'ابدأ اللعب';
+        showFlowPanel(document.getElementById('mapSelectPanel'));
       });
       document.getElementById('exitGameBtn').addEventListener('click', () => {
         alert('يمكنك إغلاق اللعبة من زر الرجوع أو إغلاق علامة التبويب.');
@@ -1246,6 +1334,7 @@
         multiplayerPanel.style.display = 'none';
         createRoomPanel.style.display = 'none';
         joinRoomPanel.style.display = 'none';
+        document.getElementById('mapSelectPanel').style.display = 'none';
         panel.style.display = 'flex';
       }
       document.getElementById('playNowBtn').addEventListener('click', () => {
@@ -1260,7 +1349,41 @@
       document.getElementById('createRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
       document.getElementById('joinRoomBackBtn').addEventListener('click', () => showFlowPanel(multiplayerPanel));
       document.getElementById('createRoomConfirm').addEventListener('click', () => {
-        alert('واجهة إنشاء الغرفة جاهزة، لكن الغرف الأونلاين لم يتم ربطها بالخادم بعد.');
+        mapSelectionContext = 'room';
+        selectedMap = state.map || 'desert';
+        document.querySelectorAll('.mapChoice').forEach((b) => b.classList.toggle('selected', b.dataset.map === selectedMap));
+        document.getElementById('startSelectedMapBtn').textContent = 'تأكيد خريطة الغرفة';
+        showFlowPanel(document.getElementById('mapSelectPanel'));
+      });
+      document.querySelectorAll('.mapChoice').forEach((button) => {
+        button.addEventListener('click', () => {
+          selectedMap = button.dataset.map;
+          document.querySelectorAll('.mapChoice').forEach((b) => b.classList.toggle('selected', b === button));
+        });
+      });
+      document.getElementById('startSelectedMapBtn').addEventListener('click', () => {
+        if (mapSelectionContext === 'room') {
+          const names = { desert:'الصحراء', zombie:'مدينة الزومبي', forest:'الغابة', building:'المبنى الكبير' };
+          document.querySelector('#createRoomPanel .flowNote').textContent =
+            'الخريطة المختارة: ' + names[selectedMap] + '. واجهة الغرف الأونلاين ما زالت تحتاج ربط خادم قبل اللعب مع لاعبين آخرين.';
+          document.getElementById('createRoomConfirm').textContent = 'تم اختيار الخريطة';
+          showFlowPanel(createRoomPanel);
+          return;
+        }
+        applyMap(selectedMap);
+        state.mode = selectedMap === 'zombie' ? 'zombie' : 'openworld';
+        document.getElementById('multiplayerPanel').style.display = 'none';
+        document.getElementById('createRoomPanel').style.display = 'none';
+        document.getElementById('joinRoomPanel').style.display = 'none';
+        document.getElementById('mapSelectPanel').style.display = 'none';
+        state.inGame = true;
+        document.getElementById('hud').style.display = 'block';
+        onResize();
+        resetRound();
+      });
+      document.getElementById('mapSelectBackBtn').addEventListener('click', () => {
+        if (mapSelectionContext === 'room') showFlowPanel(createRoomPanel);
+        else { document.getElementById('mapSelectPanel').style.display = 'none'; document.getElementById('entryLobby').style.display = 'block'; }
       });
       document.getElementById('joinRoomConfirm').addEventListener('click', () => {
         const code = document.getElementById('roomCodeInput').value.trim();
