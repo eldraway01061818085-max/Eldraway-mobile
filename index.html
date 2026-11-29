@@ -1970,7 +1970,18 @@
       }
 
       function enterLobbyView() {
+        // إنهاء جلسة LAN عند الرجوع للقائمة حتى يمكن إنشاء أو دخول غرفة جديدة فورًا.
+        try { if (window.EldrawayLAN?.stop) window.EldrawayLAN.stop().catch(() => {}); } catch (e) {}
+        lanHosting = false;
+        activeRoomInfo = null;
+        lanRemotePlayers.forEach((remote) => scene.remove(remote.group));
+        lanRemotePlayers.clear();
+        lanSyncAccumulator = 0;
+        const createButton = document.getElementById('createRoomConfirm');
+        if (createButton) { createButton.disabled = false; createButton.textContent = 'تأكيد إعدادات الغرفة'; }
         state.inGame = false;
+        state.inVehicle = false;
+        state.isFiring = false;
         state.thirdPersonView = false;
         document.getElementById('hud').style.display = 'none';
         document.getElementById('entryLobby').style.display = 'flex';
@@ -2182,6 +2193,12 @@
         showFlowPanel(multiplayerPanel);
       });
       document.getElementById('createRoomChoice').addEventListener('click', () => {
+        // ابدأ كل غرفة بجلسة نظيفة ولا ترث بيانات الغرفة السابقة.
+        lanHosting = false;
+        activeRoomInfo = null;
+        const createButton = document.getElementById('createRoomConfirm');
+        createButton.disabled = false;
+        createButton.textContent = 'تأكيد إعدادات الغرفة';
         const nameNode = document.getElementById('localPlayerName');
         const playerName = nameNode && nameNode.textContent.trim() ? nameNode.textContent.trim() : 'أنت';
         document.getElementById('roomOwnerName').textContent = playerName;
@@ -2248,7 +2265,7 @@
                 try {
                   const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'Player';
                   const joined = await lan.joinRoom({ ip: room.ip, playerName });
-                  openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'Host',role:'HOST'},{name:playerName,role:'YOU'}] });
+                  openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, mode:joined.mode || room.mode || 'Death Match', difficulty:joined.difficulty || room.difficulty || 'NORMAL', minutes:joined.minutes || room.minutes || 5, bots:joined.bots ?? room.bots ?? 0, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, roster:[{name:joined.hostName || room.hostName || room.name || 'Host',role:'HOST'},{name:playerName,role:'YOU'}] });
                 } catch (error) {
                   row.style.opacity = '1';
                   lanSearchStatus.textContent = error?.message || 'Could not join room.';
@@ -2288,7 +2305,7 @@
           if (!room) throw new Error('لم يتم العثور على هذا الكود. تأكد أنكما على نفس شبكة Wi-Fi.');
           const playerName = document.getElementById('localPlayerName')?.textContent.trim() || 'لاعب';
           const joined = await window.EldrawayLAN.joinRoom({ip:room.ip,playerName});
-          openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, bots:0, roster:[{name:joined.hostName || room.hostName || room.name || 'المستضيف',role:'المضيف'},{name:playerName,role:'أنت'}] });
+          openRoomLobby({ ...joined, code:room.code, ip:room.ip, map:joined.map || room.map, mode:joined.mode || room.mode || 'Death Match', difficulty:joined.difficulty || room.difficulty || 'NORMAL', minutes:joined.minutes || room.minutes || 5, bots:joined.bots ?? room.bots ?? 0, maxPlayers:joined.maxPlayers || room.maxPlayers, isHost:false, roster:[{name:joined.hostName || room.hostName || room.name || 'المستضيف',role:'المضيف'},{name:playerName,role:'أنت'}] });
         } catch(error) { lanSearchStatus.textContent = error?.message || 'تعذر الدخول بالكود.'; }
         finally { btn.disabled = false; btn.textContent = 'دخول بالكود'; }
       });
@@ -2511,7 +2528,11 @@
             roomName: 'غرفة ' + playerName,
             map: roomSelectedMap,
             maxPlayers: maxPlayers,
-            playerName: playerName
+            playerName: playerName,
+            mode: roomModes[roomModeIndex],
+            difficulty: roomDifficulties[roomDifficultyIndex],
+            minutes: roomTimes[roomTimeIndex],
+            bots: bots
           });
           lanHosting = true;
           button.disabled = false;
