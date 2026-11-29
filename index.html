@@ -2289,8 +2289,37 @@
         const createButton = document.getElementById('createRoomConfirm'); createButton.disabled = false; createButton.textContent = 'تأكيد إعدادات الغرفة';
         showFlowPanel(multiplayerPanel);
       });
-      document.getElementById('sessionStartBtn').addEventListener('click', () => {
-        document.getElementById('roomSessionStatus').textContent = 'واجهة انتظار الغرفة جاهزة، لكن بدء مباراة متزامنة بين الأجهزة يحتاج استكمال مزامنة اللعب الجماعي.';
+      function launchLanMatch(payload) {
+        const map = payload?.map || activeRoomInfo?.map || 'desert';
+        applyMap(map);
+        state.mode = map === 'zombie' ? 'zombie' : 'openworld';
+        document.getElementById('entryLobby').style.display = 'none';
+        document.getElementById('multiplayerPanel').style.display = 'none';
+        document.getElementById('createRoomPanel').style.display = 'none';
+        document.getElementById('joinRoomPanel').style.display = 'none';
+        document.getElementById('roomLobbyPanel').style.display = 'none';
+        document.getElementById('mapSelectPanel').style.display = 'none';
+        if (typeof lobbySet !== 'undefined') lobbySet.visible = false;
+        if (typeof helicopter !== 'undefined') helicopter.visible = false;
+        if (typeof windPoints !== 'undefined') windPoints.visible = false;
+        state.inGame = true;
+        document.getElementById('hud').style.display = 'block';
+        onResize();
+        resetRound();
+      }
+      document.getElementById('sessionStartBtn').addEventListener('click', async () => {
+        if (!activeRoomInfo?.isHost) {
+          document.getElementById('roomSessionStatus').textContent = 'في انتظار المضيف لبدء المباراة.';
+          return;
+        }
+        const payload = JSON.stringify({type:'matchStart',map:activeRoomInfo.map || 'desert',bots:Number(activeRoomInfo.bots || 0)});
+        try {
+          if (window.EldrawayLAN?.sendMessage) await window.EldrawayLAN.sendMessage({message:payload});
+          else if (window.EldrawayLAN?.sendToRoom) await window.EldrawayLAN.sendToRoom({message:payload});
+          launchLanMatch({map:activeRoomInfo.map,bots:activeRoomInfo.bots});
+        } catch(error) {
+          document.getElementById('roomSessionStatus').textContent = error?.message || 'تعذر إرسال أمر بدء المباراة.';
+        }
       });
 
       let roomSelectedMap = 'desert';
@@ -2316,7 +2345,8 @@
         document.getElementById('roomSessionRole').textContent = info.isHost ? 'أنت المستضيف' : 'لاعب منضم';
         renderActiveRoomPlayers(info.roster || []);
         document.getElementById('roomSessionStatus').textContent = info.isHost ? 'الغرفة مفتوحة. انتظر انضمام اللاعبين.' : 'اتصلت بالغرفة بنجاح.';
-        if(info.isHost){document.getElementById('roomLobbyCode').textContent=info.code||'------';document.getElementById('roomLobbyIp').textContent=info.ip?'LAN: '+info.ip:'الغرفة المحلية جاهزة';document.querySelector('#createRoomPanel .roomStatus').textContent='الغرفة مفتوحة. شارك الكود مع أصدقائك على نفس شبكة Wi-Fi.';renderCreateRoomPlayers(info.roster||[]);showFlowPanel(createRoomPanel);}else showFlowPanel(roomLobbyPanel);
+        if(info.isHost){document.getElementById('roomLobbyCode').textContent=info.code||'------';document.getElementById('roomLobbyIp').textContent=info.ip?'LAN: '+info.ip:'الغرفة المحلية جاهزة';document.querySelector('#createRoomPanel .roomStatus').textContent='الغرفة مفتوحة. شارك الكود مع أصدقائك على نفس شبكة Wi-Fi.';renderCreateRoomPlayers(info.roster||[]);}
+        showFlowPanel(roomLobbyPanel);
       }
       const roomMapOrder=['desert','zombie','forest','building'];
       const roomModes=['Death Match','Team Match','Survival'];
@@ -2406,6 +2436,17 @@
             activeRoomInfo.roster = roster;
             renderActiveRoomPlayers(roster);
           }
+        });
+        window.EldrawayLAN.addListener('message', (event) => {
+          try {
+            const packet = JSON.parse(event.message || '{}');
+            if (packet.type === 'matchStart' && !activeRoomInfo?.isHost) {
+              activeRoomInfo = activeRoomInfo || {};
+              activeRoomInfo.map = packet.map || 'desert';
+              activeRoomInfo.bots = Number(packet.bots || 0);
+              launchLanMatch(packet);
+            }
+          } catch (error) { console.warn('LAN message ignored', error); }
         });
         window.EldrawayLAN.addListener('playerLeft', (event) => {
           const status = document.querySelector('#createRoomPanel .roomStatus');
