@@ -1012,7 +1012,8 @@
             المود: <strong id="hudMode">المواجهة العسكرية</strong> |
             السلاح: <strong id="hudWep">P90</strong> |
             الصحة: <strong id="hudHp">100</strong> |
-            النقاط: <strong id="hudScore">0</strong>
+            النقاط: <strong id="hudScore">0</strong> |
+            الوقت: <strong id="hudMatchTimer">05:00</strong>
           </div>
           <div style="display:flex; gap:8px;">
             <button type="button" class="hudBtn" id="camToggleBtn">منظور الشخصية</button>
@@ -1206,6 +1207,10 @@
         vehicleColor: 0x4b5320,
         hp: 100,
         score: 0,
+        matchType: 'Death Match',
+        matchDifficulty: 'NORMAL',
+        matchDuration: 5,
+        matchTimeLeft: 300,
         inVehicle: false,
         isFiring: false,
         recoilPulse: 0
@@ -1942,11 +1947,15 @@
         document.getElementById('hudWep').textContent = state.weapon;
         document.getElementById('hudHp').textContent = Math.max(0, Math.round(state.hp));
         document.getElementById('hudScore').textContent = state.score;
+        const seconds = Math.max(0, Math.ceil(state.matchTimeLeft || 0));
+        const timer = document.getElementById('hudMatchTimer');
+        if (timer) timer.textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
       }
 
       function resetRound() {
         state.hp = 100;
         state.score = 0;
+        state.matchTimeLeft = Math.max(1, Number(state.matchDuration) || 5) * 60;
         state.inVehicle = false;
         state.recoilPulse = 0;
         playerPosition.set(0, 1.8, 23);
@@ -2293,7 +2302,10 @@
         const map = payload?.map || activeRoomInfo?.map || 'desert';
         selectedSoloBotCount = Math.max(0, Math.min(12, Number(payload?.bots ?? activeRoomInfo?.bots ?? 0)));
         applyMap(map);
-        state.mode = map === 'zombie' ? 'zombie' : 'openworld';
+        state.matchType = payload?.mode || activeRoomInfo?.mode || 'Death Match';
+        state.matchDifficulty = payload?.difficulty || activeRoomInfo?.difficulty || 'NORMAL';
+        state.matchDuration = Math.max(1, Math.min(20, Number(payload?.minutes ?? activeRoomInfo?.minutes ?? 5)));
+        state.mode = state.matchType === 'Survival' ? 'zombie' : (map === 'zombie' ? 'zombie' : 'warfare');
         document.getElementById('entryLobby').style.display = 'none';
         document.getElementById('multiplayerPanel').style.display = 'none';
         document.getElementById('createRoomPanel').style.display = 'none';
@@ -2313,11 +2325,24 @@
           document.getElementById('roomSessionStatus').textContent = 'في انتظار المضيف لبدء المباراة.';
           return;
         }
-        const payload = JSON.stringify({type:'matchStart',map:activeRoomInfo.map || 'desert',bots:Number(activeRoomInfo.bots || 0)});
+        const payload = JSON.stringify({
+          type:'matchStart',
+          map:activeRoomInfo.map || 'desert',
+          bots:Number(activeRoomInfo.bots || 0),
+          mode:activeRoomInfo.mode || 'Death Match',
+          difficulty:activeRoomInfo.difficulty || 'NORMAL',
+          minutes:Number(activeRoomInfo.minutes || 5)
+        });
         try {
           if (window.EldrawayLAN?.sendMessage) await window.EldrawayLAN.sendMessage({message:payload});
           else if (window.EldrawayLAN?.sendToRoom) await window.EldrawayLAN.sendToRoom({message:payload});
-          launchLanMatch({map:activeRoomInfo.map,bots:activeRoomInfo.bots});
+          launchLanMatch({
+            map:activeRoomInfo.map,
+            bots:activeRoomInfo.bots,
+            mode:activeRoomInfo.mode,
+            difficulty:activeRoomInfo.difficulty,
+            minutes:activeRoomInfo.minutes
+          });
         } catch(error) {
           document.getElementById('roomSessionStatus').textContent = error?.message || 'تعذر إرسال أمر بدء المباراة.';
         }
@@ -2472,7 +2497,16 @@
           });
           lanHosting = true;
           button.textContent = 'الغرفة تعمل';
-          openRoomLobby({ ...info, isHost:true, map:roomSelectedMap, bots:bots, roster:[{name:playerName,role:'المضيف'}] });
+          openRoomLobby({
+            ...info,
+            isHost:true,
+            map:roomSelectedMap,
+            bots:bots,
+            mode:roomModes[roomModeIndex],
+            difficulty:roomDifficulties[roomDifficultyIndex],
+            minutes:roomTimes[roomTimeIndex],
+            roster:[{name:playerName,role:'المضيف'}]
+          });
         } catch (error) {
           status.textContent = error?.message || 'تعذر إنشاء الغرفة المحلية.';
           button.disabled = false;
@@ -2503,6 +2537,9 @@
               activeRoomInfo = activeRoomInfo || {};
               activeRoomInfo.map = packet.map || 'desert';
               activeRoomInfo.bots = Number(packet.bots || 0);
+              activeRoomInfo.mode = packet.mode || 'Death Match';
+              activeRoomInfo.difficulty = packet.difficulty || 'NORMAL';
+              activeRoomInfo.minutes = Number(packet.minutes || 5);
               launchLanMatch(packet);
             } else if (packet.type === 'playerState') {
               const senderId = packet._senderId || event.playerId || '';
@@ -2733,6 +2770,19 @@
       function loop() {
         requestAnimationFrame(loop);
         animTime += 0.016;
+        if (state.inGame && state.matchTimeLeft > 0) {
+          state.matchTimeLeft = Math.max(0, state.matchTimeLeft - 0.016);
+          if (state.matchTimeLeft === 0) {
+            state.inGame = false;
+            document.getElementById('gameOverTitle').textContent = 'انتهى الوقت';
+            document.getElementById('gameOverPanel').style.display = 'flex';
+          }
+          const timer = document.getElementById('hudMatchTimer');
+          if (timer) {
+            const seconds = Math.ceil(state.matchTimeLeft);
+            timer.textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
+          }
+        }
         updateLanPlayerSync(0.016);
         state.recoilPulse = Math.max(0, state.recoilPulse - 0.06);
 
