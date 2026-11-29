@@ -2326,6 +2326,52 @@
       let roomSelectedMap = 'desert';
       const roomMapNames = { desert:'الصحراء', zombie:'مدينة الزومبي', forest:'الغابة', building:'الساحة الكبيرة' };
       let activeRoomInfo = null;
+
+      // Lightweight LAN avatar synchronization. The host relays each peer's
+      // position packet through LocalLanPlugin; no gameplay authority is assumed.
+      const lanRemotePlayers = new Map();
+      let lanSyncAccumulator = 0;
+      function handleLanPlayerState(packet, senderId) {
+        if (!packet || packet.type !== 'playerState' || !senderId || senderId === 'host' && activeRoomInfo?.isHost) return;
+        let remote = lanRemotePlayers.get(senderId);
+        if (!remote) {
+          const built = buildWarfareSoldier({ isZombie:false, isPlayer:false });
+          remote = { group: built.group, lastSeen: performance.now() };
+          remote.group.scale.setScalar(1);
+          scene.add(remote.group);
+          lanRemotePlayers.set(senderId, remote);
+        }
+        const x = Number(packet.x), y = Number(packet.y), z = Number(packet.z), rotation = Number(packet.rotation);
+        if (![x,y,z,rotation].every(Number.isFinite)) return;
+        remote.group.position.set(x, 0, z);
+        remote.group.rotation.y = rotation;
+        remote.lastSeen = performance.now();
+      }
+      function updateLanPlayerSync(dt) {
+        if (!state.inGame || !activeRoomInfo || !window.EldrawayLAN?.sendMessage) return;
+        lanSyncAccumulator += dt;
+        if (lanSyncAccumulator < 0.10) return;
+        lanSyncAccumulator = 0;
+        const packet = {
+          type:'playerState',
+          x:Number(playerPosition.x.toFixed(2)),
+          y:Number(playerPosition.y.toFixed(2)),
+          z:Number(playerPosition.z.toFixed(2)),
+          rotation:Number((typeof yaw === 'number' ? yaw : hero.group.rotation.y).toFixed(3))
+        };
+        if (activeRoomInfo.isHost) packet._senderId = 'host';
+        window.EldrawayLAN.sendMessage({message:JSON.stringify(packet)}).catch(error => {
+          console.warn('LAN state sync failed:', error);
+        });
+        const now = performance.now();
+        for (const [id, remote] of lanRemotePlayers) {
+          if (now - remote.lastSeen > 12000) {
+            scene.remove(remote.group);
+            lanRemotePlayers.delete(id);
+          }
+        }
+      }
+
       function renderActiveRoomPlayers(names) {
         const list = document.getElementById('activeRoomPlayers');
         list.innerHTML = '';
@@ -2446,6 +2492,9 @@
               activeRoomInfo.map = packet.map || 'desert';
               activeRoomInfo.bots = Number(packet.bots || 0);
               launchLanMatch(packet);
+            } else if (packet.type === 'playerState') {
+              const senderId = packet._senderId || event.playerId || '';
+              handleLanPlayerState(packet, senderId);
             }
           } catch (error) { console.warn('LAN message ignored', error); }
         });
@@ -2672,6 +2721,7 @@
       function loop() {
         requestAnimationFrame(loop);
         animTime += 0.016;
+        updateLanPlayerSync(0.016);
         state.recoilPulse = Math.max(0, state.recoilPulse - 0.06);
 
         const distToVeh = Math.hypot(camera.position.x - vehicleGroup.position.x, camera.position.z - vehicleGroup.position.z);
