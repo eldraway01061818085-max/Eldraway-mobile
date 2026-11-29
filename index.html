@@ -2563,7 +2563,10 @@
           return;
         }
         applyMap(selectedMap);
-        state.mode = selectedMap === 'zombie' ? 'zombie' : 'openworld';
+        state.matchType = selectedMap === 'zombie' ? 'Survival' : 'Death Match';
+        state.matchDifficulty = 'NORMAL';
+        state.matchDuration = 5;
+        state.mode = selectedMap === 'zombie' ? 'zombie' : 'warfare';
         document.getElementById('entryLobby').style.display = 'none';
         document.getElementById('multiplayerPanel').style.display = 'none';
         document.getElementById('createRoomPanel').style.display = 'none';
@@ -2774,7 +2777,7 @@
           state.matchTimeLeft = Math.max(0, state.matchTimeLeft - 0.016);
           if (state.matchTimeLeft === 0) {
             state.inGame = false;
-            document.getElementById('gameOverTitle').textContent = 'انتهى الوقت';
+            document.querySelector('#gameOverPanel .gameOverCard h2').textContent = 'انتهى الوقت';
             document.getElementById('gameOverPanel').style.display = 'flex';
           }
           const timer = document.getElementById('hudMatchTimer');
