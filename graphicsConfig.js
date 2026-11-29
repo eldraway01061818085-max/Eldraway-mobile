@@ -17,10 +17,10 @@ export const GRAPHICS_PRESETS = {
   },
   high: {
     label: 'أعلى جرافيك (Ultra)',
-    pixelRatioCap: 2.25,
+    pixelRatioCap: 1.9,
     shadows: true,
     shadowMapSize: 2048,
-    toneMappingExposure: 1.24,
-    fogDensity: 0.0042
+    toneMappingExposure: 1.3,
+    fogDensity: 0.0035
   }
 };
