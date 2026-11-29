@@ -612,6 +612,52 @@
       #settingsModal #closeSettingsBtn{left:3vw;top:auto;bottom:3vh;min-width:120px;height:8vh;font-size:16px}
     }
 
+  
+    /* Final spacing pass: prevent room-creation controls from colliding */
+    #createRoomPanel.roomReferenceLobby{
+      display:none;position:absolute;inset:0;padding:2vh 2vw;overflow-y:auto;overflow-x:hidden;
+      background:#303030;color:#f7f7f7;direction:ltr;flex-direction:row;align-items:stretch;
+      justify-content:space-between;gap:1.2vw;box-sizing:border-box
+    }
+    .refLobbyLeft{width:34%;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;gap:1.1vh}
+    .refLobbyCenter{width:28%;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}
+    .refLobbyRight{width:32%;min-width:0;padding-top:7vh}
+    .refSettingRow{min-height:6.5vh;height:auto;display:flex;align-items:center;justify-content:center;gap:clamp(4px,.7vw,10px);flex-wrap:nowrap}
+    .refSettingRow>span:not(.refSettingName){min-width:0;flex:1;text-align:center;overflow-wrap:anywhere}
+    .refValueRow{min-height:8vh;gap:clamp(3px,.45vw,7px);white-space:normal;flex-wrap:wrap;justify-content:space-between}
+    .refValueRow .refSettingName{flex:0 0 100%;text-align:left;margin-bottom:2px}
+    .refValueRow strong{min-width:18px;flex:0 0 auto;text-align:center}
+    .refArrow{flex:0 0 auto;width:clamp(28px,3.1vw,46px);height:clamp(28px,3.1vw,46px);border:2px solid #f5f5f5;border-radius:50%;color:#fff;background:#414141;font-size:clamp(18px,2.3vw,30px);line-height:1;cursor:pointer;touch-action:manipulation}
+    .refClose{width:min(72%,220px);min-height:7vh;margin-top:1vh}
+    .refStart{margin-top:auto;margin-bottom:2vh;width:min(92%,300px);min-height:10vh}
+    #settingsModal #closeSettingsBtn{
+      position:absolute;left:2.5vw;top:auto;bottom:3vh;min-width:150px;width:auto;height:8vh;
+      padding:0 28px;border:1px solid #a9d7ff;border-radius:5px;
+      background:linear-gradient(110deg,#547b9d,#8bb6d6);color:#fff;
+      font-size:clamp(18px,2vw,26px);font-weight:800;letter-spacing:1px;
+      box-shadow:0 8px 20px #0008,inset 0 1px 0 #ffffff80
+    }
+    @media(max-width:700px){
+      #createRoomPanel.roomReferenceLobby{padding:1.5vh 2vw;gap:1vw}
+      .refLobbyLeft{width:36%;gap:.8vh}
+      .refLobbyCenter{width:27%}
+      .refLobbyRight{width:31%;padding-top:6vh}
+      .refSettingRow{min-height:6vh;gap:3px;font-size:clamp(10px,1.5vw,15px)}
+      .refValueRow{min-height:9vh}
+      .refArrow{width:27px;height:27px;font-size:19px}
+      .refValueRow .refSettingName{font-size:10px}
+      .refClose{width:90%;font-size:13px}
+      .refStart{width:96%;font-size:clamp(18px,3.5vw,28px)}
+      #settingsModal #closeSettingsBtn{left:3vw;bottom:3vh;min-width:112px;height:7vh;font-size:15px}
+    }
+    @media(max-height:430px){
+      #createRoomPanel.roomReferenceLobby{padding-top:.8vh;padding-bottom:.8vh}
+      .refLobbyLeft{gap:.5vh}
+      .refSettingRow{min-height:5.5vh}
+      .refValueRow{min-height:7vh}
+      .refLobbyRight{padding-top:4vh}
+    }
+
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -784,7 +830,7 @@
         <div class="modalBox">
           <div class="modalHead">
             <h2>إعدادات اللعبة والشخصية</h2>
-            <button type="button" class="hudBtn" id="closeSettingsBtn">حفظ وإغلاق</button>
+            <button type="button" class="hudBtn" id="closeSettingsBtn">BACK</button>
           </div>
           <div class="accountPanel">
             <div class="accountMedal" aria-hidden="true">✦</div>
