@@ -1629,6 +1629,77 @@
         return { root, colliders: mapColliders };
       }
 
+      // تحميل خريطة الصحراء الخارجية من إصدار GitHub مع الإبقاء على الخريطة الحالية كخطة احتياطية.
+      const DESERT_RELEASE_ASSET_BASE = 'https://github.com/eldraway01061818085-max/Eldraway-mobile/releases/download/desert-map-v1/';
+      let externalDesertMapPromise = null;
+      function loadExternalDesertMap() {
+        if (externalDesertMapPromise) return externalDesertMapPromise;
+        externalDesertMapPromise = (async () => {
+          const moduleUrl = 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+          const { GLTFLoader } = await import(moduleUrl);
+          const response = await fetch(DESERT_RELEASE_ASSET_BASE + 'scene.gltf', { cache: 'force-cache' });
+          if (!response.ok) throw new Error('تعذر تنزيل ملف خريطة الصحراء: HTTP ' + response.status);
+          const modelJson = await response.json();
+          if (modelJson.buffers) {
+            modelJson.buffers.forEach((buffer) => {
+              if (buffer.uri === 'scene.bin') buffer.uri = DESERT_RELEASE_ASSET_BASE + 'scene.bin';
+            });
+          }
+          const textureAssets = {
+            'Material.012_baseColor.png': 'Material.012_baseColor.png',
+            'Material.012_metallicRoughness.png': 'Material.012_metallicRoughness.png',
+            'Material.012_normal.jpeg': 'Material.012_normal.jpeg'
+          };
+          if (modelJson.images) {
+            modelJson.images.forEach((image) => {
+              const fileName = String(image.uri || '').split('/').pop();
+              if (textureAssets[fileName]) image.uri = DESERT_RELEASE_ASSET_BASE + textureAssets[fileName];
+            });
+          }
+          const loader = new GLTFLoader();
+          const gltf = await new Promise((resolve, reject) => {
+            loader.parse(JSON.stringify(modelJson), DESERT_RELEASE_ASSET_BASE, resolve, reject);
+          });
+          const root = gltf.scene || (gltf.scenes && gltf.scenes[0]);
+          if (!root) throw new Error('ملف الخريطة لا يحتوي على مشهد ثلاثي الأبعاد.');
+          root.updateMatrixWorld(true);
+          const originalBounds = new THREE.Box3().setFromObject(root);
+          const originalSize = originalBounds.getSize(new THREE.Vector3());
+          const horizontalSize = Math.max(originalSize.x, originalSize.z);
+          if (!Number.isFinite(horizontalSize) || horizontalSize <= 0) {
+            throw new Error('أبعاد خريطة الصحراء غير صالحة.');
+          }
+          const fitScale = 180 / horizontalSize;
+          root.scale.setScalar(fitScale);
+          root.updateMatrixWorld(true);
+          const fittedBounds = new THREE.Box3().setFromObject(root);
+          const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
+          root.position.x -= fittedCenter.x;
+          root.position.z -= fittedCenter.z;
+          root.position.y -= fittedBounds.min.y;
+          root.traverse((object) => {
+            if (!object.isMesh) return;
+            object.castShadow = true;
+            object.receiveShadow = true;
+            object.frustumCulled = true;
+            if (object.geometry) object.geometry.computeBoundingSphere();
+            const materials = Array.isArray(object.material) ? object.material : [object.material];
+            materials.forEach((material) => {
+              if (!material) return;
+              material.side = THREE.FrontSide;
+              material.needsUpdate = true;
+            });
+          });
+          root.visible = false;
+          root.userData.externalDesertRelease = 'desert-map-v1';
+          return root;
+        })().catch((error) => {
+          externalDesertMapPromise = null;
+          throw error;
+        });
+        return externalDesertMapPromise;
+      }
+
       function applyMap(mapId) {
         const id = mapVisuals[mapId] ? mapId : 'desert';
         if (activeMapRoot) activeMapRoot.visible = false;
@@ -1643,6 +1714,24 @@
         scene.fog.color.setHex(mapVisuals[id].fog);
         scene.fog.density = mapVisuals[id].density;
         state.map = id;
+
+        if (id === 'desert') {
+          loadExternalDesertMap().then((externalRoot) => {
+            if (state.map !== 'desert') return;
+            const fallback = mapCache.desert;
+            const fallbackColliders = fallback && fallback.colliders ? fallback.colliders : [];
+            if (fallback && fallback.root && fallback.root !== externalRoot) {
+              scene.remove(fallback.root);
+            }
+            mapCache.desert = { root: externalRoot, colliders: fallbackColliders };
+            if (!externalRoot.parent) scene.add(externalRoot);
+            externalRoot.visible = true;
+            activeMapRoot = externalRoot;
+            colliders = fallbackColliders;
+          }).catch((error) => {
+            console.warn('External desert map unavailable; using built-in desert map.', error);
+          });
+        }
       }
       applyMap('desert');
 
