@@ -2049,6 +2049,9 @@
         state.recoilPulse = 0;
         playerPosition.set(0, 1.8, 23);
         camera.position.copy(playerPosition);
+        // إعادة توجيه الكاميرا إلى ساحة اللعب بدل الاحتفاظ باتجاه كاميرا القائمة الرئيسية.
+        camera.lookAt(0, 1.8, 0);
+        camera.updateMatrixWorld(true);
         hero.group.visible = state.thirdPersonView;
         hero.group.position.set(0, 0, 23);
         vehicleGroup.position.set(6.5, 0, 13.5);
@@ -2706,6 +2709,8 @@
         document.getElementById('joinRoomPanel').style.display = 'none';
         document.getElementById('roomLobbyPanel').style.display = 'none';
         document.getElementById('mapSelectPanel').style.display = 'none';
+        document.getElementById('settingsModal').style.display = 'none';
+        document.getElementById('statsModal').style.display = 'none';
         lobbySet.visible = false;
         helicopter.visible = false;
         windPoints.visible = false;
