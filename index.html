@@ -658,6 +658,83 @@
       .refLobbyRight{padding-top:4vh}
     }
 
+  
+    /* Settings are a dedicated full-screen page, not a floating dialog */
+    #settingsModal{
+      position:fixed;inset:0;z-index:150;display:none;align-items:stretch;justify-content:stretch;
+      padding:0;background:#283443;overflow:auto;overscroll-behavior:contain
+    }
+    #settingsModal .modalBox{
+      position:relative;width:100%;min-width:0;height:100%;min-height:100dvh;max-height:none;
+      max-width:none;overflow-y:auto;overflow-x:hidden;padding:3vh 3vw 14vh;
+      box-sizing:border-box;border:0;border-radius:0;
+      background:linear-gradient(110deg,#78818c 0%,#566678 42%,#36475a 100%);
+      box-shadow:inset 0 0 80px #10182066;color:#fff
+    }
+    #settingsModal .settingsGrid{
+      position:relative;right:auto;top:auto;bottom:auto;width:min(54vw,760px);
+      margin:4vh 3vw 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      align-content:start;gap:18px;overflow:visible;padding:10px
+    }
+    #settingsModal .sCard{
+      min-width:0;min-height:0;padding:16px;border-radius:10px;
+      background:linear-gradient(145deg,#8294a8,#465a70);
+      border:1px solid #d3e3f3;box-shadow:0 7px 18px #10182055,inset 0 1px 0 #ffffff88
+    }
+    #settingsModal .sCard h4{margin:0 0 14px;text-align:center;color:#fff;font-size:clamp(14px,1.6vw,21px)}
+    #settingsModal .btnRow{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));
+      align-items:stretch;gap:12px;margin-top:10px
+    }
+    #settingsModal button.optBtn{
+      display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:44px;
+      padding:9px 10px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;
+      border:1px solid #dcecff;border-radius:7px;
+      background:linear-gradient(180deg,#344b63,#1e3044);color:#fff;
+      box-shadow:0 4px 9px #10182066,inset 0 1px 0 #ffffff55
+    }
+    #settingsModal button.optBtn.active{
+      background:linear-gradient(180deg,#258bd0,#075a9d);border-color:#b8e3ff;
+      box-shadow:0 0 0 2px #38bdf855,0 5px 12px #10182066
+    }
+    #settingsModal .accountPanel{
+      position:relative;left:auto;top:auto;width:min(38vw,500px);min-height:100px;
+      margin:2vh auto 0 2vw;padding:12px 18px
+    }
+    #settingsModal .modalHead{position:static;margin:0}
+    #settingsModal #closeSettingsBtn{
+      position:fixed;left:3vw;bottom:3vh;top:auto;z-index:5;
+      min-width:150px;width:auto;height:58px;padding:0 28px;
+      border:1px solid #d8edff;border-radius:7px;
+      background:linear-gradient(110deg,#547b9d,#8bb6d6);color:#fff;
+      font-size:20px;font-weight:900;letter-spacing:1px;
+      box-shadow:0 7px 18px #10182088,inset 0 1px 0 #ffffff88
+    }
+    #settingsModal #closeSettingsBtn:active{transform:translateY(2px);filter:brightness(1.15)}
+    #settingsModal #sensSlider{accent-color:#38a9f2;min-height:28px}
+    @media(max-width:700px){
+      #settingsModal .modalBox{padding:2vh 2vw 13vh}
+      #settingsModal .accountPanel{width:43vw;min-height:76px;margin:2vh auto 0 2vw;padding:8px;gap:8px}
+      #settingsModal .accountMedal{width:48px;height:48px;font-size:25px}
+      #settingsModal .accountInfo strong{font-size:14px}
+      #settingsModal .accountInfo span{font-size:13px}
+      #settingsModal .settingsGrid{
+        width:52vw;margin:3vh 2vw 0 auto;grid-template-columns:1fr;gap:14px;padding:6px
+      }
+      #settingsModal .sCard{padding:12px}
+      #settingsModal .sCard h4{font-size:14px;margin-bottom:11px}
+      #settingsModal .btnRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      #settingsModal button.optBtn{min-height:42px;padding:8px 7px;font-size:12px}
+      #settingsModal #closeSettingsBtn{left:3vw;bottom:2vh;min-width:112px;height:48px;font-size:16px}
+    }
+    @media(max-height:430px) and (orientation:landscape){
+      #settingsModal .settingsGrid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2vh;gap:12px}
+      #settingsModal .sCard{padding:9px}
+      #settingsModal .sCard h4{margin-bottom:7px}
+      #settingsModal button.optBtn{min-height:36px}
+      #settingsModal .accountPanel{min-height:66px}
+    }
+
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
@@ -1739,10 +1816,35 @@
       });
 
       const modal = document.getElementById('settingsModal');
-      document.getElementById('openSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
-      document.getElementById('hudSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
-      document.getElementById('closeSettingsBtn').addEventListener('click', () => { modal.style.display = 'none'; });
-      document.getElementById('menuSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; });
+      const settingsPageIds = ['entryLobby','multiplayerPanel','createRoomPanel','joinRoomPanel','roomLobbyPanel','mapSelectPanel'];
+      let settingsPreviousDisplays = null;
+      function openSettingsPage() {
+        settingsPreviousDisplays = {};
+        settingsPageIds.forEach((id) => {
+          const panel = document.getElementById(id);
+          if (!panel) return;
+          settingsPreviousDisplays[id] = panel.style.display;
+          panel.style.display = 'none';
+        });
+        syncSettingsAccountName();
+        modal.style.display = 'flex';
+      }
+      function closeSettingsPage() {
+        modal.style.display = 'none';
+        if (settingsPreviousDisplays) {
+          settingsPageIds.forEach((id) => {
+            const panel = document.getElementById(id);
+            if (panel && Object.prototype.hasOwnProperty.call(settingsPreviousDisplays,id)) {
+              panel.style.display = settingsPreviousDisplays[id];
+            }
+          });
+        }
+        settingsPreviousDisplays = null;
+      }
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsPage);
+      document.getElementById('hudSettingsBtn').addEventListener('click', openSettingsPage);
+      document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsPage);
+      document.getElementById('menuSettingsBtn').addEventListener('click', openSettingsPage);
       const accountNameLabel = document.getElementById('settingsAccountName');
       const syncSettingsAccountName = () => {
         accountNameLabel.textContent = document.getElementById('localPlayerName')?.textContent.trim() || 'PLAYER';
@@ -1767,9 +1869,7 @@
         } catch (error) { window.alert(error.message || 'تعذر حفظ الاسم.'); }
       });
       modal.addEventListener('transitionend', syncSettingsAccountName);
-      document.getElementById('openSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; syncSettingsAccountName(); });
-      document.getElementById('hudSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; syncSettingsAccountName(); });
-      document.getElementById('menuSettingsBtn').addEventListener('click', () => { modal.style.display = 'flex'; syncSettingsAccountName(); });
+
       const statsModal = document.getElementById('statsModal');
       function showRoundStats() {
         document.getElementById('statsScore').textContent = state.score;
