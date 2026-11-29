@@ -1374,6 +1374,115 @@
           for (const [x,y,z,r] of [[-9,.8,12,1.6],[16,1.1,6,2.1],[-22,1.2,2,2.3],[6,.9,-22,1.8]]) {
             const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),rockMat); rock.scale.set(1.3,.75,1.1); rock.position.set(x,y,z); rock.castShadow=true; root.add(rock);
           }
+          // Bright desert settlement scenery: sunlit concrete architecture, a lattice landmark,
+          // weathered shipping containers and wooden supply crates.
+          const concreteMat = new THREE.MeshStandardMaterial({ color:0xd8cfb5, roughness:.96 });
+          const concreteLightMat = new THREE.MeshStandardMaterial({ color:0xe5dcc4, roughness:.94 });
+          const concreteShadeMat = new THREE.MeshStandardMaterial({ color:0xb9ad91, roughness:.97 });
+          const rustMat = new THREE.MeshStandardMaterial({ color:0x98563b, roughness:.82, metalness:.12 });
+          const blueContainerMat = new THREE.MeshStandardMaterial({ color:0x315b70, roughness:.78, metalness:.18 });
+          const redContainerMat = new THREE.MeshStandardMaterial({ color:0x8f4937, roughness:.84, metalness:.12 });
+          const crateWoodMat = new THREE.MeshStandardMaterial({ color:0x89613b, roughness:.9 });
+          const crateDarkMat = new THREE.MeshStandardMaterial({ color:0x654629, roughness:.94 });
+
+          // Architectural blocks are arranged as a non-interactive scenic compound.
+          const addConcrete = (x,y,z,w,h,d,mat=concreteMat,solid=true) => {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+            mesh.position.set(x,y,z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            root.add(mesh);
+            if(solid) mapColliders.push({mesh,halfW:w/2+.65,halfD:d/2+.65});
+            return mesh;
+          };
+          // Main stepped concrete structure with open facade sections.
+          addConcrete(8,2.1,-30,18,4.2,2.0,concreteMat);
+          addConcrete(1.0,4.4,-30,2.2,4.6,2.0,concreteLightMat);
+          addConcrete(15.0,4.4,-30,2.2,4.6,2.0,concreteLightMat);
+          addConcrete(8,6.7,-30,18,1.0,2.0,concreteLightMat);
+          addConcrete(3.0,8.2,-31.0,7.0,2.2,2.0,concreteMat);
+          addConcrete(13.0,8.2,-31.0,7.0,2.2,2.0,concreteMat);
+          addConcrete(8,9.5,-31.0,18,1.0,2.0,concreteShadeMat);
+          // Side wings and low walls add depth without blocking the whole scene.
+          addConcrete(-8,1.55,-24,8,3.1,1.6,concreteLightMat);
+          addConcrete(-13,1.55,-20,1.5,3.1,8,concreteMat);
+          addConcrete(24,1.45,-25,9,2.9,1.7,concreteMat);
+          addConcrete(29,1.45,-21,1.6,2.9,8,concreteLightMat);
+          // Weathered inset panels on the building facade.
+          const panelMat = new THREE.MeshStandardMaterial({color:0x9b8060,roughness:.92});
+          const panel1 = new THREE.Mesh(new THREE.BoxGeometry(3.6,2.5,.10),panelMat);
+          panel1.position.set(2.7,3.0,-28.91); root.add(panel1);
+          const panel2 = new THREE.Mesh(new THREE.BoxGeometry(3.2,2.2,.10),concreteShadeMat);
+          panel2.position.set(13.2,3.0,-28.91); root.add(panel2);
+
+          // Tall open-frame desert landmark tower, built from simple structural beams.
+          const tower = new THREE.Group();
+          const beamMat = new THREE.MeshStandardMaterial({color:0xb8a77f,roughness:.78,metalness:.22});
+          const addBeam = (a,b,r=.12) => {
+            const va = new THREE.Vector3(a[0],a[1],a[2]);
+            const vb = new THREE.Vector3(b[0],b[1],b[2]);
+            const dir = new THREE.Vector3().subVectors(vb,va);
+            const beam = new THREE.Mesh(new THREE.CylinderGeometry(r,r,dir.length(),7),beamMat);
+            beam.position.copy(va).add(vb).multiplyScalar(.5);
+            beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+            beam.castShadow=true; beam.receiveShadow=true; tower.add(beam);
+          };
+          const towerX=-38, towerZ=-16, towerH=19, towerW=7;
+          for(const sx of [-1,1]) for(const sz of [-1,1]) {
+            addBeam([towerX+sx*towerW/2,0,towerZ+sz*towerW/2],[towerX+sx*1.8,towerH,towerZ+sz*1.8],.16);
+          }
+          for(let level=3;level<=18;level+=3) {
+            const half=towerW/2-(level/towerH)*1.55;
+            addBeam([towerX-half,level,towerZ-half],[towerX+half,level,towerZ-half],.10);
+            addBeam([towerX-half,level,towerZ+half],[towerX+half,level,towerZ+half],.10);
+            addBeam([towerX-half,level,towerZ-half],[towerX-half,level,towerZ+half],.10);
+            addBeam([towerX+half,level,towerZ-half],[towerX+half,level,towerZ+half],.10);
+          }
+          for(let level=0;level<15;level+=3) {
+            const y0=level, y1=level+3;
+            const h0=towerW/2-(y0/towerH)*1.55, h1=towerW/2-(y1/towerH)*1.55;
+            for(const sz of [-1,1]) {
+              addBeam([towerX-h0,y0,towerZ+sz*h0],[towerX+h1,y1,towerZ+sz*h1],.075);
+              addBeam([towerX+h0,y0,towerZ-sz*h0],[towerX-h1,y1,towerZ-sz*h1],.075);
+            }
+          }
+          root.add(tower);
+          mapColliders.push({mesh:tower,halfW:4.2,halfD:4.2});
+
+          // Shipping containers with corrugated side ribs.
+          const addContainer = (x,z,mat) => {
+            const body = new THREE.Mesh(new THREE.BoxGeometry(10,3.5,4.0),mat);
+            body.position.set(x,1.75,z); body.castShadow=true; body.receiveShadow=true; root.add(body);
+            mapColliders.push({mesh:body,halfW:5.5,halfD:2.5});
+            const ribMat = new THREE.MeshStandardMaterial({color:0x263c47,roughness:.82,metalness:.18});
+            for(let i=-4;i<=4;i++) {
+              const rib = new THREE.Mesh(new THREE.BoxGeometry(.10,3.28,.12),ribMat);
+              rib.position.set(x+i*1.05,1.75,z+2.06); rib.castShadow=true; root.add(rib);
+            }
+            const top = new THREE.Mesh(new THREE.BoxGeometry(10.15,.12,4.12),mat);
+            top.position.set(x,3.52,z); root.add(top);
+          };
+          addContainer(-23,-31,redContainerMat);
+          addContainer(37,-18,blueContainerMat);
+
+          // Wooden crates as scenery props.
+          const addWoodCrate = (x,z,scale=1) => {
+            const crate = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.5*scale,1.8*scale,2.0*scale),crateWoodMat);
+            body.position.y=.9*scale; body.castShadow=true; body.receiveShadow=true; crate.add(body);
+            for(let i=-1;i<=1;i++) {
+              const plank = new THREE.Mesh(new THREE.BoxGeometry(.12*scale,1.72*scale,2.04*scale),crateDarkMat);
+              plank.position.set(i*.76*scale,.9*scale,0); crate.add(plank);
+            }
+            const band = new THREE.Mesh(new THREE.BoxGeometry(2.56*scale,.13*scale,2.06*scale),crateDarkMat);
+            band.position.y=1.52*scale; crate.add(band);
+            crate.position.set(x,0,z); root.add(crate);
+            mapColliders.push({mesh:crate,halfW:1.55*scale,halfD:1.25*scale});
+          };
+          addWoodCrate(-14,-5,1.15);
+          addWoodCrate(20,8,.9);
+          addWoodCrate(-29,13,1.0);
+
           // Scenic high-detail desert expansion: dunes, distant mesas, palms and drifting dust.
           // Decorative environment only; no tactical placements or real-world structures.
           const mesaMat = new THREE.MeshStandardMaterial({ color:0xa98255, roughness:0.98 });
