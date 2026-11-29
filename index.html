@@ -367,10 +367,18 @@
       display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
     }
     .actionCircle {
-      width: 64px; height: 64px; border-radius: 50%; padding: 0; font-size: 12px; font-weight: bold;
-      color: #fff; background: rgba(28,25,23,0.84); border: 1px solid rgba(255,255,255,0.28); cursor: pointer;
+      width: 68px; height: 68px; border-radius: 50%; padding: 4px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:0; color:#fff; background:rgba(28,25,23,.88);
+      border:2px solid rgba(255,255,255,.42); cursor:pointer; box-shadow:0 5px 16px #0009,inset 0 1px 5px #ffffff25;
+      touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none;
     }
-    #fireBtn { width: 86px; height: 86px; background: rgba(220, 38, 38, 0.94); border-color: #fecaca; font-size: 14px; }
+    .actionCircle .controlIcon { font-size:32px; line-height:1; font-weight:1000; text-shadow:0 2px 5px #000; }
+    .actionCircle small { font-size:10px; line-height:1.2; font-weight:900; margin-top:3px; }
+    #jumpBtn { background:linear-gradient(145deg,#2563eb,#172554); border-color:#93c5fd; }
+    #fireBtn { width:88px; height:88px; background:linear-gradient(145deg,#ef4444,#7f1d1d); border:2px solid #fecaca; }
+    #fireBtn .controlIcon { font-size:37px; transform:rotate(-25deg); }
+    #fireBtn:active { filter:brightness(1.25); transform:scale(.94); }
+    #jumpBtn:active { filter:brightness(1.25); transform:scale(.94); }
     #vehBtn { display: none; background: rgba(2, 132, 199, 0.94); border-color: #bae6fd; }
 
     /* قفل اللعب على الوضع الأفقي في نسخة الويب */
@@ -1028,8 +1036,8 @@
         <div id="rightControls">
           <button type="button" class="actionCircle" id="vehBtn">ركوب</button>
           <button type="button" class="actionCircle" id="sprintBtn">جري</button>
-          <button type="button" class="actionCircle" id="jumpBtn">قفز</button>
-          <button type="button" class="actionCircle" id="fireBtn">إطلاق</button>
+          <button type="button" class="actionCircle" id="jumpBtn" aria-label="قفز"><span class="controlIcon">⬆</span><small>قفز</small></button>
+          <button type="button" class="actionCircle" id="fireBtn" aria-label="إطلاق"><span class="controlIcon bulletIcon">▰</span><small>إطلاق</small></button>
         </div>
       </div>
     </div>
@@ -1410,7 +1418,8 @@
           groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; root.add(groundMesh);
           const duneMat = new THREE.MeshStandardMaterial({ color: 0xcfa263, roughness: 0.92 });
           for (const [x,y,z,rx,ry,rz] of [[-34,1.8,-28,22,3.6,16],[38,2.3,-24,25,4.4,18],[30,1.5,28,18,3,15],[-38,2,25,22,3.8,16]]) {
-            const dune = new THREE.Mesh(new THREE.SphereGeometry(1,24,16),duneMat); dune.scale.set(rx,ry,rz); dune.position.set(x,y,z); dune.receiveShadow=true; root.add(dune);
+            const dune = new THREE.Mesh(new THREE.SphereGeometry(1,40,28),duneMat);
+            dune.scale.set(rx,ry,rz); dune.position.set(x,y,z); dune.receiveShadow=true; root.add(dune);
           }
           // صخور طبيعية بسطح غير منتظم وتدرجات لونية صخرية، بدل المجسمات متعددة الأوجه البسيطة.
           const makeNaturalRockGeometry = (radius, seed = 1) => {
@@ -1442,6 +1451,7 @@
             const rock = new THREE.Mesh(makeNaturalRockGeometry(r, x + z), rockMat);
             rock.scale.set(1.3,.82,1.1); rock.position.set(x,y,z); rock.rotation.set(.12, x * .07, .08);
             rock.castShadow=true; rock.receiveShadow=true; root.add(rock);
+            mapColliders.push({mesh:rock,halfW:r*1.35,halfD:r*1.2});
           }
           // Bright desert settlement scenery: sunlit concrete architecture, a lattice landmark,
           // weathered shipping containers and wooden supply crates.
@@ -1477,6 +1487,27 @@
           addConcrete(-13,1.55,-20,1.5,3.1,8,concreteMat);
           addConcrete(24,1.45,-25,9,2.9,1.7,concreteMat);
           addConcrete(29,1.45,-21,1.6,2.9,8,concreteLightMat);
+          // مباني صحراوية إضافية بفتحات أبواب ونوافذ، مع حواجز تصادم حول الجدران.
+          const addDesertHut = (cx, cz, w, d) => {
+            const h = 4.4, t = .62;
+            addConcrete(cx-w/2+t/2,h/2,cz,w===0?0:t,h,d,concreteMat);
+            addConcrete(cx+w/2-t/2,h/2,cz,t,h,d,concreteMat);
+            addConcrete(cx, h/2, cz-d/2+t/2, w-2*t,h,t,concreteLightMat);
+            const doorW = Math.min(2.1,w*.28);
+            const sideW = (w-2*t-doorW)/2;
+            addConcrete(cx-(doorW/2+sideW/2),h/2,cz+d/2-t/2,sideW,h,t,concreteMat);
+            addConcrete(cx+(doorW/2+sideW/2),h/2,cz+d/2-t/2,sideW,h,t,concreteMat);
+            addConcrete(cx, h+.18, cz, w+.35,.36,d+.35,concreteShadeMat,false);
+            const windowMat = new THREE.MeshStandardMaterial({color:0x263a42,roughness:.38,metalness:.18});
+            const win = new THREE.Mesh(new THREE.BoxGeometry(1.25,1.05,.09),windowMat);
+            win.position.set(cx-w*.22,2.65,cz+d/2+.015); root.add(win);
+            const lintel = new THREE.Mesh(new THREE.BoxGeometry(doorW+.22,.24,.82),concreteShadeMat);
+            lintel.position.set(cx,3.85,cz+d/2); root.add(lintel);
+          };
+          addDesertHut(-7,-51,12,10);
+          addDesertHut(52,9,13,11);
+          addDesertHut(-53,7,11,10);
+
           // Weathered inset panels on the building facade.
           const panelMat = new THREE.MeshStandardMaterial({color:0x9b8060,roughness:.92});
           const panel1 = new THREE.Mesh(new THREE.BoxGeometry(3.6,2.5,.10),panelMat);
@@ -1562,9 +1593,11 @@
             [-24,12,78,34,24,22],[35,10,78,27,20,22]
           ];
           mesaSpecs.forEach(([x,y,z,rx,ry,rz])=>{
-            const mesa = new THREE.Mesh(new THREE.CylinderGeometry(rx*.42,rx,ry,7,1),mesaMat);
+            const mesa = new THREE.Mesh(new THREE.CylinderGeometry(rx*.42,rx,ry,18,3),mesaMat);
             mesa.scale.z = rz / rx;
             mesa.position.set(x,y,z); mesa.castShadow=true; mesa.receiveShadow=true; root.add(mesa);
+            // حدود تصادم للجبال: تمنع اللاعب من اختراق جسم الجبل حتى عند تحميل موديل الصحراء الخارجي.
+            mapColliders.push({mesh:{position:{x,z}},halfW:rx*.72,halfD:rz*.72});
           });
           const palmTrunkMat = new THREE.MeshStandardMaterial({color:0x765033,roughness:.95});
           const palmLeafMats = [0x426b32,0x527c3b,0x688947].map(color=>new THREE.MeshStandardMaterial({color,roughness:.9}));
@@ -1904,6 +1937,13 @@
         part(rifle, new THREE.CylinderGeometry(0.025, 0.025, 0.48, 20), metalMat, [0, 0.02, 0.52], null, [Math.PI / 2, 0, 0]);
         part(rifle, new THREE.BoxGeometry(0.08, 0.23, 0.13), strapMat, [0, -0.17, 0.05], null, [0.18, 0, 0]);
         part(rifle, new THREE.BoxGeometry(0.13, 0.09, 0.16), metalMat, [0, 0.13, 0.08]);
+        // منظار علوي وسكة معدنية ومخزن ومقبض وتفاصيل إضافية للسلاح.
+        part(rifle, new THREE.BoxGeometry(.16,.075,.26), metalMat, [0,.17,.12]);
+        part(rifle, new THREE.CylinderGeometry(.055,.055,.18,16), lensMat, [0,.255,.12]);
+        part(rifle, new THREE.BoxGeometry(.09,.06,.42), accentMetalMat, [0,.12,.42]);
+        part(rifle, new THREE.BoxGeometry(.105,.28,.14), strapMat, [0,-.19,-.05], null, [.12,0,0]);
+        part(rifle, new THREE.BoxGeometry(.12,.10,.16), rubberMat, [0,-.12,-.38], null, [.28,0,0]);
+        for(let rib=-2;rib<=2;rib++) part(rifle,new THREE.BoxGeometry(.17,.035,.045),accentMetalMat,[0,-.01,.28+rib*.075]);
         rifle.position.set(0.02, 1.53, 0.56);
         g.add(rifle);
 
@@ -2896,18 +2936,17 @@
       });
 
       const muzzleFlash = document.getElementById('muzzleFlash');
-      document.getElementById('fireBtn').addEventListener('click', () => {
+      const fireButton = document.getElementById('fireBtn');
+      let fireHoldInterval = null;
+      function fireOnce() {
         if (!state.inGame || state.hp <= 0 || state.inVehicle) return;
         state.isFiring = true;
         playGameSound('fire');
         state.recoilPulse = 1.0;
         muzzleFlash.style.opacity = '1';
         gunGroup.position.z = -0.40;
-        setTimeout(() => {
-          state.isFiring = false;
-          muzzleFlash.style.opacity = '0';
-          gunGroup.position.z = -0.52;
-        }, 70);
+        setTimeout(() => { muzzleFlash.style.opacity = '0'; }, 65);
+        setTimeout(() => { if (!fireHoldInterval) { state.isFiring = false; gunGroup.position.z = -0.52; } }, 85);
 
         const ray = new THREE.Raycaster();
         ray.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -2932,7 +2971,23 @@
             }
           }
         }
+      }
+      function stopFiring() {
+        if (fireHoldInterval) { clearInterval(fireHoldInterval); fireHoldInterval = null; }
+        state.isFiring = false;
+        muzzleFlash.style.opacity = '0';
+        gunGroup.position.z = -0.52;
+      }
+      fireButton.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        if (!state.inGame || state.hp <= 0 || state.inVehicle) return;
+        fireOnce();
+        fireHoldInterval = setInterval(fireOnce, 145);
       });
+      ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach((eventName) => {
+        fireButton.addEventListener(eventName, stopFiring);
+      });
+      window.addEventListener('blur', stopFiring);
 
       // تدوير شخصية القائمة الرئيسية بالسحب بالإصبع أو بالماوس، دون تحريك الكاميرا.
       let lobbyDragPointerId = null;
