@@ -453,6 +453,8 @@
     #mapSelectPanel.soloReferenceLobby .refLobbyRight{width:32%;min-width:0;padding-top:7vh}
     #mapSelectPanel.soloReferenceLobby .refSettingRow{min-height:7vh;display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,15px);color:#e5e5e5;font-size:clamp(12px,1.55vw,22px);text-align:center}
     #mapSelectPanel.soloReferenceLobby .refSettingName{color:#ddd;font-size:clamp(11px,1.45vw,19px)}
+    #mapSelectPanel.soloReferenceLobby .soloBotPicker{justify-content:center}
+    #mapSelectPanel.soloReferenceLobby .soloBotPicker strong{min-width:2ch;text-align:center;color:#d1fae5}
     #mapSelectPanel.soloReferenceLobby .refSettingRow strong{font-size:clamp(14px,1.8vw,23px);font-weight:700}
     #mapSelectPanel.soloReferenceLobby .refArrow{flex:0 0 auto;width:clamp(30px,3.1vw,46px);height:clamp(30px,3.1vw,46px);border:2px solid #f5f5f5;border-radius:50%;color:#fff;background:#414141;font-size:clamp(18px,2.3vw,30px);line-height:1;cursor:pointer;touch-action:manipulation}
     #mapSelectPanel.soloReferenceLobby .refMapPreview{width:min(88%,420px);height:clamp(90px,25vh,185px);margin:1vh auto;overflow:hidden;background:#444}
@@ -833,7 +835,8 @@
           <div class="refMapPreview"><span class="mapThumb desert" id="soloMapPreview"></span></div>
           <div class="refSettingRow"><span class="refSettingName">GAME MODE:</span><strong>SOLO</strong></div>
           <div class="refSettingRow"><span class="refSettingName">PLAYERS:</span><strong>1 PLAYER</strong></div>
-          <p class="roomStatus">اختار الخريطة ثم اضغط START لبدء اللعب الفردي.</p>
+          <div class="refSettingRow soloBotPicker"><button type="button" class="refArrow" id="soloBotsPrev">‹</button><span class="refSettingName">BOTS:</span><strong id="soloBotsValue">6</strong><button type="button" class="refArrow" id="soloBotsNext">›</button></div>
+          <p class="roomStatus">اختار الخريطة وعدد البوتات ثم اضغط START.</p>
           <button type="button" class="flowBack refClose" id="mapSelectBackBtn">BACK</button>
         </div>
         <div class="refLobbyCenter"><h1>SINGLE PLAYER</h1><strong class="refRoomCode" id="soloMapStatus">OFFLINE MODE</strong><small>اختر ساحة اللعب المناسبة لك</small><button type="button" class="flowPrimary refStart" id="startSelectedMapBtn">START</button></div>
@@ -1917,11 +1920,12 @@
       scene.add(camera);
 
       let enemies = [];
+      let selectedSoloBotCount = 6;
       function spawnEnemies() {
         for (const e of enemies) scene.remove(e.group);
         enemies = [];
         const isZombie = state.mode === 'zombie';
-        const count = state.mode === 'openworld' ? 3 : (isZombie ? 9 : 6);
+        const count = Math.max(0, Math.min(12, selectedSoloBotCount));
         for (let i = 0; i < count; i++) {
           const built = buildWarfareSoldier({ isZombie, isPlayer: false });
           const angle = (i / count) * Math.PI * 2;
@@ -1961,6 +1965,9 @@
         state.thirdPersonView = false;
         document.getElementById('hud').style.display = 'none';
         document.getElementById('entryLobby').style.display = 'flex';
+        lobbySet.visible = true;
+        helicopter.visible = true;
+        windPoints.visible = true;
         camera.position.set(0, 6.2, 27);
         camera.lookAt(0, 4.2, 0);
         gunGroup.visible = false;
@@ -2112,7 +2119,14 @@
         document.getElementById('soloSelectedMapLabel').textContent = soloMapNames[selectedMap] || 'الصحراء';
         document.getElementById('soloInfoMap').textContent = soloMapNames[selectedMap] || 'الصحراء';
         document.getElementById('soloMapPreview').className = 'mapThumb ' + selectedMap;
+        document.getElementById('soloBotsValue').textContent = String(selectedSoloBotCount);
       }
+      function setSoloBots(value){
+        selectedSoloBotCount = Math.max(0, Math.min(12, Number(value) || 0));
+        updateSoloMapUI();
+      }
+      document.getElementById('soloBotsPrev').addEventListener('click',()=>setSoloBots(selectedSoloBotCount-1));
+      document.getElementById('soloBotsNext').addEventListener('click',()=>setSoloBots(selectedSoloBotCount+1));
       document.getElementById('soloMapPrev').addEventListener('click',()=>{
         const i=soloMapOrder.indexOf(selectedMap);
         selectedMap=soloMapOrder[(i+soloMapOrder.length-1)%soloMapOrder.length];
@@ -2410,10 +2424,15 @@
         }
         applyMap(selectedMap);
         state.mode = selectedMap === 'zombie' ? 'zombie' : 'openworld';
+        document.getElementById('entryLobby').style.display = 'none';
         document.getElementById('multiplayerPanel').style.display = 'none';
         document.getElementById('createRoomPanel').style.display = 'none';
         document.getElementById('joinRoomPanel').style.display = 'none';
+        document.getElementById('roomLobbyPanel').style.display = 'none';
         document.getElementById('mapSelectPanel').style.display = 'none';
+        lobbySet.visible = false;
+        helicopter.visible = false;
+        windPoints.visible = false;
         state.inGame = true;
         document.getElementById('hud').style.display = 'block';
         onResize();
