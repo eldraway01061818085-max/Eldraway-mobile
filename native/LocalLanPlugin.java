@@ -284,7 +284,33 @@ public class LocalLanPlugin extends Plugin {
         try {
             String line;
             while (hosting && (line = reader.readLine()) != null) {
-                JSObject event = new JSObject(); event.put("playerId", client.id); event.put("message", line);
+                // Attach the network connection id, then relay the packet to every
+                // other peer. This lets the host and joined devices share room state.
+                String relayLine = line;
+                try {
+                    JSONObject packet = new JSONObject(line);
+                    packet.put("_senderId", client.id);
+                    relayLine = packet.toString();
+                } catch (Exception ignored) {
+                    // Preserve non-JSON room messages for backward compatibility.
+                }
+
+                for (ClientConnection peer : clients.values()) {
+                    if (peer.id.equals(client.id)) continue;
+                    try {
+                        synchronized (peer.writer) {
+                            peer.writer.write(relayLine);
+                            peer.writer.newLine();
+                            peer.writer.flush();
+                        }
+                    } catch (Exception sendError) {
+                        removeClient(peer.id);
+                    }
+                }
+
+                JSObject event = new JSObject();
+                event.put("playerId", client.id);
+                event.put("message", relayLine);
                 notifyListeners("message", event);
             }
         } catch (Exception ignored) {
