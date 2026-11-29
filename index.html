@@ -1037,7 +1037,7 @@
           <button type="button" class="actionCircle" id="vehBtn">ركوب</button>
           <button type="button" class="actionCircle" id="sprintBtn">جري</button>
           <button type="button" class="actionCircle" id="jumpBtn" aria-label="قفز"><span class="controlIcon">⬆</span><small>قفز</small></button>
-          <button type="button" class="actionCircle" id="fireBtn" aria-label="إطلاق"><span class="controlIcon bulletIcon">▰</span><small>إطلاق</small></button>
+          <button type="button" class="actionCircle" id="fireBtn" aria-label="إطلاق"><span class="controlIcon bulletIcon">●</span><small>إطلاق</small></button>
         </div>
       </div>
     </div>
@@ -1930,6 +1930,9 @@
         part(rightArm, new THREE.SphereGeometry(0.16, 12, 10), rubberMat, [0, -0.72, 0.08]);
         g.add(rightArm);
 
+        const lensMat = new THREE.MeshStandardMaterial({ color: 0x182b32, roughness: 0.22, metalness: 0.38 });
+        const accentMetalMat = new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 0.34, metalness: 0.78 });
+
         // بندقية مفصلة بشكل بصري مبسط ومثبتة أمام السترة
         const rifle = new THREE.Group();
         part(rifle, new THREE.BoxGeometry(0.14, 0.17, 0.62), metalMat, [0, 0, 0]);
@@ -1950,9 +1953,6 @@
         // معدات إضافية عالية التفاصيل لرفع شكل الشخصية من مجسم بسيط إلى جندي ميداني أوضح.
         const pouchMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x34451c : 0x3b402e, roughness: 0.94 });
         const fabricDarkMat = new THREE.MeshStandardMaterial({ color: 0x171b17, roughness: 0.98 });
-        const lensMat = new THREE.MeshStandardMaterial({ color: 0x182b32, roughness: 0.22, metalness: 0.38 });
-        const accentMetalMat = new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 0.34, metalness: 0.78 });
-
         // حقيبة ظهر ميدانية وأحزمة جانبية.
         part(g, new THREE.BoxGeometry(0.72, 0.88, 0.30), pouchMat, [0, 1.58, -0.39]);
         part(g, new THREE.BoxGeometry(0.58, 0.18, 0.34), strapMat, [0, 2.05, -0.40]);
