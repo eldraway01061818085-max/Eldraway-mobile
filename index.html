@@ -1583,6 +1583,52 @@
             }
             dustGeometry.attributes.position.needsUpdate=true;
           };
+
+          // طبقات تموجات رملية ناعمة لإظهار عمق الأرض بدل السطح المسطح.
+          const rippleMat = new THREE.MeshStandardMaterial({
+            color: 0xe0bd83, roughness: 1, transparent: true, opacity: .42
+          });
+          for (let row = 0; row < 9; row++) {
+            const z = -68 + row * 17;
+            for (let col = 0; col < 7; col++) {
+              const x = -72 + col * 24 + (row % 2) * 5;
+              const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(x - 5, .035, z),
+                new THREE.Vector3(x - 2, .055, z - 1.2),
+                new THREE.Vector3(x + 2, .045, z - .8),
+                new THREE.Vector3(x + 5, .025, z + .2)
+              ]);
+              const ridge = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, .055, 5, false), rippleMat);
+              ridge.receiveShadow = true;
+              root.add(ridge);
+            }
+          }
+
+          // تجمعات صخرية طبيعية متفاوتة الأحجام على أطراف الصحراء.
+          const boulderMats = [
+            new THREE.MeshStandardMaterial({ color: 0x80664a, roughness: .98 }),
+            new THREE.MeshStandardMaterial({ color: 0x9a7a55, roughness: .96 }),
+            new THREE.MeshStandardMaterial({ color: 0x6f604e, roughness: 1 })
+          ];
+          const boulderGroups = [
+            [-62, -5, 5], [62, 8, 4], [-58, 54, 4.5],
+            [57, -55, 5.5], [5, 67, 3.8], [-8, -67, 4.2]
+          ];
+          boulderGroups.forEach(([x, z, size], groupIndex) => {
+            for (let n = 0; n < 5; n++) {
+              const radius = size * (.42 + (n % 3) * .2);
+              const rock = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(radius, 1),
+                boulderMats[(groupIndex + n) % boulderMats.length]
+              );
+              rock.scale.set(1.15 + (n % 2) * .3, .62 + (n % 3) * .12, .9 + (n % 2) * .2);
+              rock.position.set(x + (n - 2) * size * .48, radius * .34, z + ((n % 2) ? size * .42 : -size * .35));
+              rock.rotation.y = n * .73;
+              rock.castShadow = true;
+              rock.receiveShadow = true;
+              root.add(rock);
+            }
+          });
         } else if (mapId === 'forest') {
           addGround(0x405b32);
           const hillMat = new THREE.MeshStandardMaterial({ color:0x587b3c, roughness:1 });
