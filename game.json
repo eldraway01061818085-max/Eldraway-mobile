@@ -6,9 +6,9 @@
     "patch": 0
   },
   "properties": {
-    "name": "ELDRAWAY MOBILE WARFARE",
+    "name": "ELDRAWAY MOBILE",
     "packageName": "com.eldraway.mobilewarfare",
-    "version": "0.6.0-animation-fix",
+    "version": "0.6.1",
     "author": "Eldraway Team",
     "windowWidth": 1280,
     "windowHeight": 720,
