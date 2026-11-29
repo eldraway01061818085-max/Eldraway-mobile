@@ -124,6 +124,16 @@
       pointer-events:none; transform:skewX(-7deg);
     }
     .menuTitle span { display:block; margin-top:9px; color:#fbbf24; font-size:.62em; letter-spacing:2px; }
+    /* الخلفية الرئيسية المعتمدة للعبة */
+    #entryLobby {
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.05), rgba(0,0,0,.12)),
+        url('./file_00000000c394821084d83de486008217.png') center center / cover no-repeat !important;
+    }
+    /* الشعار موجود داخل صورة الخلفية بالفعل */
+    #entryLobby .menuTitle { display:none !important; }
+    /* نقل بيانات اللاعب بعيدًا عن شعار الصورة */
+    #localPlayerBadge { left:auto !important; right:2.2% !important; top:2.2% !important; }
     .menuHitAreas { position:absolute; inset:0; pointer-events:none; }
     .menuHit {
       position:absolute; display:flex; align-items:center; gap:clamp(8px,1.3vw,18px);
