@@ -47,6 +47,9 @@ public class LocalLanPlugin extends Plugin {
     private volatile String roomMap = "desert";
     private volatile String roomCode = "";
     private volatile String hostIp = "";
+    private volatile Socket joinedSocket;
+    private volatile BufferedWriter joinedWriter;
+    private volatile boolean joined = false;
     private WifiManager.MulticastLock multicastLock;
 
     private static class ClientConnection {
@@ -158,6 +161,9 @@ public class LocalLanPlugin extends Plugin {
                 result.put("maxPlayers", accepted.optInt("maxPlayers", DEFAULT_MAX_PLAYERS));
                 result.put("map", accepted.optString("map"));
                 result.put("players", accepted.optInt("players"));
+                joinedSocket = socket;
+                joinedWriter = writer;
+                joined = true;
                 call.resolve(result);
                 readClientMessages(socket, reader);
             } catch (Exception e) {
@@ -178,6 +184,39 @@ public class LocalLanPlugin extends Plugin {
             } catch (Exception e) { removeClient(client.id); }
         }
         call.resolve();
+    }
+
+    @PluginMethod
+    public void sendMessage(PluginCall call) {
+        String message = call.getString("message", "");
+        if (message.isEmpty()) { call.reject("الرسالة فارغة."); return; }
+        try {
+            if (hosting) {
+                for (ClientConnection client : clients.values()) {
+                    synchronized (client.writer) {
+                        client.writer.write(message);
+                        client.writer.newLine();
+                        client.writer.flush();
+                    }
+                }
+                call.resolve();
+                return;
+            }
+            Socket socket = joinedSocket;
+            BufferedWriter writer = joinedWriter;
+            if (!joined || socket == null || socket.isClosed() || writer == null) {
+                call.reject("لا يوجد اتصال نشط بالغرفة.");
+                return;
+            }
+            synchronized (writer) {
+                writer.write(message);
+                writer.newLine();
+                writer.flush();
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("تعذر إرسال بيانات الغرفة: " + e.getMessage());
+        }
     }
 
     @PluginMethod
@@ -262,6 +301,9 @@ public class LocalLanPlugin extends Plugin {
         } catch (Exception e) {
             Log.i(TAG, "Room connection ended", e);
         } finally {
+            joined = false;
+            joinedSocket = null;
+            joinedWriter = null;
             try { socket.close(); } catch (Exception ignored) {}
             JSObject event = new JSObject(); event.put("disconnected", true);
             notifyListeners("roomDisconnected", event);
@@ -323,6 +365,10 @@ public class LocalLanPlugin extends Plugin {
         try { if (server != null) server.close(); } catch (Exception ignored) {}
         try { if (discoverySocket != null) discoverySocket.close(); } catch (Exception ignored) {}
         for (String id : clients.keySet()) removeClient(id);
+        joined = false;
+        try { if (joinedSocket != null) joinedSocket.close(); } catch (Exception ignored) {}
+        joinedSocket = null;
+        joinedWriter = null;
         if (multicastLock != null && multicastLock.isHeld()) multicastLock.release();
         multicastLock = null;
         hostIp = ""; roomCode = "";
