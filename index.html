@@ -2332,7 +2332,9 @@
       const lanRemotePlayers = new Map();
       let lanSyncAccumulator = 0;
       function handleLanPlayerState(packet, senderId) {
-        if (!packet || packet.type !== 'playerState' || !senderId || senderId === 'host' && activeRoomInfo?.isHost) return;
+        if (!packet || packet.type !== 'playerState' || !senderId ||
+            (senderId === 'host' && activeRoomInfo?.isHost) ||
+            (activeRoomInfo?.playerId && senderId === activeRoomInfo.playerId)) return;
         let remote = lanRemotePlayers.get(senderId);
         if (!remote) {
           const built = buildWarfareSoldier({ isZombie:false, isPlayer:false });
