@@ -2291,6 +2291,7 @@
       });
       function launchLanMatch(payload) {
         const map = payload?.map || activeRoomInfo?.map || 'desert';
+        selectedSoloBotCount = Math.max(0, Math.min(12, Number(payload?.bots ?? activeRoomInfo?.bots ?? 0)));
         applyMap(map);
         state.mode = map === 'zombie' ? 'zombie' : 'openworld';
         document.getElementById('entryLobby').style.display = 'none';
