@@ -1447,7 +1447,7 @@
             }
           }
           root.add(tower);
-          mapColliders.push({mesh:tower,halfW:4.2,halfD:4.2});
+          mapColliders.push({mesh:{position:{x:towerX,z:towerZ}},halfW:4.2,halfD:4.2});
 
           // Shipping containers with corrugated side ribs.
           const addContainer = (x,z,mat) => {
