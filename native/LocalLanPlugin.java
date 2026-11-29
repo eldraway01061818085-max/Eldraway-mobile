@@ -45,6 +45,10 @@ public class LocalLanPlugin extends Plugin {
     private volatile String roomName = "غرفة الدراوي";
     private volatile String hostPlayerName = "المضيف";
     private volatile String roomMap = "desert";
+    private volatile String roomMode = "Death Match";
+    private volatile String roomDifficulty = "NORMAL";
+    private volatile int roomMinutes = 5;
+    private volatile int roomBots = 0;
     private volatile String roomCode = "";
     private volatile String hostIp = "";
     private volatile Socket joinedSocket;
@@ -67,6 +71,10 @@ public class LocalLanPlugin extends Plugin {
         roomName = call.getString("roomName", "غرفة الدراوي");
         hostPlayerName = call.getString("playerName", "المضيف");
         roomMap = call.getString("map", "desert");
+        roomMode = call.getString("mode", "Death Match");
+        roomDifficulty = call.getString("difficulty", "NORMAL");
+        roomMinutes = Math.max(1, Math.min(20, call.getInt("minutes", 5)));
+        roomBots = Math.max(0, Math.min(12, call.getInt("bots", 0)));
         roomMaxPlayers = Math.max(2, Math.min(12, call.getInt("maxPlayers", DEFAULT_MAX_PLAYERS)));
         roomCode = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         try {
@@ -110,6 +118,10 @@ public class LocalLanPlugin extends Plugin {
                             item.put("hostName", data.optString("hostName", "المستضيف"));
                             item.put("code", id);
                             item.put("map", data.optString("map", "desert"));
+                            item.put("mode", data.optString("mode", "Death Match"));
+                            item.put("difficulty", data.optString("difficulty", "NORMAL"));
+                            item.put("minutes", data.optInt("minutes", 5));
+                            item.put("bots", data.optInt("bots", 0));
                             item.put("players", data.optInt("players", 1));
                             item.put("maxPlayers", data.optInt("maxPlayers", DEFAULT_MAX_PLAYERS));
                             item.put("ip", packet.getAddress().getHostAddress());
@@ -160,6 +172,10 @@ public class LocalLanPlugin extends Plugin {
                 result.put("code", accepted.optString("code", ""));
                 result.put("maxPlayers", accepted.optInt("maxPlayers", DEFAULT_MAX_PLAYERS));
                 result.put("map", accepted.optString("map"));
+                result.put("mode", accepted.optString("mode", "Death Match"));
+                result.put("difficulty", accepted.optString("difficulty", "NORMAL"));
+                result.put("minutes", accepted.optInt("minutes", 5));
+                result.put("bots", accepted.optInt("bots", 0));
                 result.put("players", accepted.optInt("players"));
                 joinedSocket = socket;
                 joinedWriter = writer;
@@ -234,6 +250,10 @@ public class LocalLanPlugin extends Plugin {
         result.put("name", roomName);
         result.put("hostName", hostPlayerName);
         result.put("map", roomMap);
+        result.put("mode", roomMode);
+        result.put("difficulty", roomDifficulty);
+        result.put("minutes", roomMinutes);
+        result.put("bots", roomBots);
         result.put("players", 1 + clients.size());
         result.put("maxPlayers", roomMaxPlayers);
         return result;
@@ -267,7 +287,7 @@ public class LocalLanPlugin extends Plugin {
             clients.put(id, client);
             JSONObject accepted = new JSONObject();
             accepted.put("accepted", true); accepted.put("playerId", id);
-            accepted.put("roomName", roomName); accepted.put("hostName", hostPlayerName); accepted.put("code", roomCode); accepted.put("maxPlayers", roomMaxPlayers); accepted.put("map", roomMap);
+            accepted.put("roomName", roomName); accepted.put("hostName", hostPlayerName); accepted.put("code", roomCode); accepted.put("maxPlayers", roomMaxPlayers); accepted.put("map", roomMap); accepted.put("mode", roomMode); accepted.put("difficulty", roomDifficulty); accepted.put("minutes", roomMinutes); accepted.put("bots", roomBots);
             accepted.put("players", 1 + clients.size());
             writer.write(accepted.toString()); writer.newLine(); writer.flush();
             JSObject joined = new JSObject();
@@ -348,7 +368,7 @@ public class LocalLanPlugin extends Plugin {
                 if (!"ELDRAWAY_DISCOVER_V1".equals(text)) continue;
                 JSONObject response = new JSONObject();
                 response.put("name", roomName); response.put("hostName", hostPlayerName); response.put("code", roomCode);
-                response.put("map", roomMap); response.put("players", 1 + clients.size()); response.put("maxPlayers", roomMaxPlayers);
+                response.put("map", roomMap); response.put("mode", roomMode); response.put("difficulty", roomDifficulty); response.put("minutes", roomMinutes); response.put("bots", roomBots); response.put("players", 1 + clients.size()); response.put("maxPlayers", roomMaxPlayers);
                 byte[] bytes = response.toString().getBytes("UTF-8");
                 discoverySocket.send(new DatagramPacket(bytes, bytes.length, request.getAddress(), request.getPort()));
             }
