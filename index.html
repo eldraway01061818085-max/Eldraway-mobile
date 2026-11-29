@@ -1842,6 +1842,48 @@
         rifle.position.set(0.02, 1.53, 0.56);
         g.add(rifle);
 
+        // معدات إضافية عالية التفاصيل لرفع شكل الشخصية من مجسم بسيط إلى جندي ميداني أوضح.
+        const pouchMat = new THREE.MeshStandardMaterial({ color: isZombie ? 0x34451c : 0x3b402e, roughness: 0.94 });
+        const fabricDarkMat = new THREE.MeshStandardMaterial({ color: 0x171b17, roughness: 0.98 });
+        const lensMat = new THREE.MeshStandardMaterial({ color: 0x182b32, roughness: 0.22, metalness: 0.38 });
+        const accentMetalMat = new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 0.34, metalness: 0.78 });
+
+        // حقيبة ظهر ميدانية وأحزمة جانبية.
+        part(g, new THREE.BoxGeometry(0.72, 0.88, 0.30), pouchMat, [0, 1.58, -0.39]);
+        part(g, new THREE.BoxGeometry(0.58, 0.18, 0.34), strapMat, [0, 2.05, -0.40]);
+        for (const x of [-0.43, 0.43]) {
+          part(g, new THREE.BoxGeometry(0.16, 0.62, 0.22), pouchMat, [x, 1.62, -0.25]);
+          part(g, new THREE.BoxGeometry(0.08, 0.72, 0.09), strapMat, [x * 0.72, 1.62, 0.37]);
+        }
+
+        // حزام الخصر وحقائب الذخيرة الصغيرة.
+        part(g, new THREE.BoxGeometry(0.94, 0.13, 0.66), strapMat, [0, 1.04, 0.02]);
+        for (const x of [-0.39, -0.13, 0.13, 0.39]) {
+          part(g, new THREE.BoxGeometry(0.17, 0.22, 0.15), pouchMat, [x, 0.91, 0.34]);
+          part(g, new THREE.BoxGeometry(0.18, 0.045, 0.16), fabricDarkMat, [x, 1.03, 0.35]);
+        }
+
+        // واقيات كتف وكوع أكثر وضوحًا.
+        for (const x of [-0.64, 0.64]) {
+          part(g, new THREE.SphereGeometry(0.205, 24, 18), pouchMat, [x, 1.88, 0.02], [1.12, 0.78, 1.0]);
+        }
+        part(leftArm, new THREE.SphereGeometry(0.16, 20, 16), pouchMat, [0, -0.48, 0.10], [1.12, 0.72, 0.92]);
+        part(rightArm, new THREE.SphereGeometry(0.16, 20, 16), pouchMat, [0, -0.48, 0.10], [1.12, 0.72, 0.92]);
+
+        // سماعة اتصال جانبية ونظارة حماية على مقدمة الخوذة.
+        for (const x of [-0.39, 0.39]) {
+          part(g, new THREE.SphereGeometry(0.105, 20, 14), fabricDarkMat, [x, 2.55, 0.02], [0.72, 1.0, 0.72]);
+          part(g, new THREE.BoxGeometry(0.25, 0.105, 0.075), lensMat, [x * 0.58, 2.60, 0.325]);
+        }
+        part(g, new THREE.BoxGeometry(0.10, 0.09, 0.11), accentMetalMat, [0, 2.90, 0.36]);
+        part(g, new THREE.CylinderGeometry(0.035, 0.035, 0.28, 12), accentMetalMat, [0.52, 2.15, -0.22], null, [0, 0, Math.PI / 2]);
+
+        // منظار علوي ومقبض ومخزن أوضح للبندقية.
+        part(rifle, new THREE.BoxGeometry(0.10, 0.10, 0.24), accentMetalMat, [0, 0.13, 0.02]);
+        part(rifle, new THREE.BoxGeometry(0.095, 0.22, 0.14), fabricDarkMat, [0, -0.18, -0.10], null, [0.18, 0, 0]);
+        part(rifle, new THREE.BoxGeometry(0.12, 0.10, 0.12), accentMetalMat, [0, 0.12, 0.34]);
+        part(rifle, new THREE.CylinderGeometry(0.035, 0.035, 0.18, 12), fabricDarkMat, [0, -0.12, 0.20], null, [Math.PI / 2, 0, 0]);
+
         g.traverse((obj) => {
           if (obj.isMesh) {
             obj.userData.rootEnemy = g;
