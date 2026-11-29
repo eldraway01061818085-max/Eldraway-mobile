@@ -2775,6 +2775,8 @@
         }
         renderer.render(scene, camera);
       }
+      // Initialize the scene in the lobby state: hide gameplay HUD and first-person view until Solo START is pressed.
+      enterLobbyView();
       loop();
       } catch (error) {
         console.error('ELDRAWAY 3D startup failed:', error);
