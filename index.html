@@ -473,6 +473,79 @@
     @media(max-height:430px){#createRoomPanel.roomReferenceLobby{padding-top:1vh;padding-bottom:1vh}.refLobbyLeft{gap:.5vh}.refSettingRow{min-height:6vh}.refMapPreview{height:19vh;margin:.4vh auto}.refLobbyRight{padding-top:5vh}.refLobbyCenter h1{margin-top:-1vh}}
     @media(max-width:560px){.refSettingRow{gap:3px}.refArrow{width:28px;height:28px;border-width:2px;font-size:21px}.refMapPreview{width:95%}.refLobbyLeft{width:34%}.refLobbyCenter{width:32%}.refLobbyRight{width:30%}}
 
+  
+    /* تحسين احترافي للأزرار والمسافات في الشاشات الرئيسية والغرف */
+    .menuHit{
+      min-height:10.2%;
+      border:1px solid rgba(255,255,255,.82);
+      border-radius:18px;
+      padding:0 clamp(14px,1.9vw,28px);
+      gap:clamp(12px,1.8vw,24px);
+      box-shadow:0 10px 22px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 8px rgba(0,0,0,.16);
+      backdrop-filter:blur(5px);
+      -webkit-backdrop-filter:blur(5px);
+      letter-spacing:.15px;
+    }
+    .menuHit::before{filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
+    .menuHit::after{margin-right:auto;padding-inline-start:8px;opacity:.9}
+    .menuHit:focus-visible{outline:3px solid #fff;outline-offset:4px}
+    .menuHit:active{filter:brightness(1.18);transform:translateY(2px) scale(.985)}
+    /* توزيع رأسي بمسافات واضحة بين أزرار القائمة */
+    .menuPlay{top:31.5%;height:10.2%;width:28.5%;right:2.2%;left:auto}
+    .menuSolo{top:44.3%;height:10.2%;width:28.5%;right:2.2%;left:auto}
+    .menuSettings{top:57.1%;height:10.2%;width:28.5%;right:2.2%;left:auto}
+    .menuStats{top:69.9%;height:10.2%;width:28.5%;right:2.2%;left:auto}
+    .menuExit{top:82.7%;height:10.2%;width:28.5%;right:2.2%;left:auto}
+    .menuGear{left:2.2%;right:auto;top:2.2%;width:5.8%;height:10%;border-radius:16px;box-shadow:0 8px 20px #0008,inset 0 1px 0 #ffffff70}
+    #localPlayerBadge{padding:10px 15px;gap:12px;border-radius:14px;box-shadow:0 8px 22px #0008}
+    #localLogoutBtn{padding:8px 13px;border-radius:9px;border:1px solid #fca5a5;box-shadow:0 4px 10px #0005}
+    /* أزرار شاشة إنشاء الغرفة */
+    .refSettingRow{gap:clamp(9px,1.25vw,18px);margin-block: .35vh}
+    .refArrow{
+      border:1px solid rgba(255,255,255,.85);
+      background:linear-gradient(145deg,#4b5563,#1f2937);
+      box-shadow:0 4px 10px #0008,inset 0 1px 0 #ffffff55;
+      transition:transform .15s,filter .15s,box-shadow .15s;
+    }
+    .refArrow:active{transform:scale(.92);filter:brightness(1.25)}
+    .refClose{
+      margin-top:1vh;min-height:7.5vh;border:1px solid #cbd5e1;border-radius:10px;
+      background:linear-gradient(110deg,#64748b,#94a3b8);
+      box-shadow:0 7px 18px #0008,inset 0 1px 0 #ffffff66;
+      font-weight:800;letter-spacing:.5px;
+    }
+    .refStart{
+      min-height:11.5vh;border:1px solid #99f6e4;border-radius:13px;
+      background:linear-gradient(110deg,#059669,#10b981 55%,#2dd4bf);
+      box-shadow:0 10px 24px rgba(16,185,129,.24),0 5px 14px #0008,inset 0 1px 0 #ffffff70;
+      font-weight:900;letter-spacing:1px;
+    }
+    .refStart:active,.refClose:active{transform:translateY(2px);filter:brightness(1.12)}
+    /* أزرار شاشة البحث */
+    #joinRoomPanel .lanPrivateBtn{
+      border:1px solid rgba(167,243,208,.9);border-radius:11px;
+      box-shadow:0 7px 18px rgba(0,0,0,.35),inset 0 1px 0 #ffffff75;
+      letter-spacing:.45px;transition:transform .15s,filter .15s;
+    }
+    #joinRoomPanel .lanPrivateBtn:active{transform:translateY(2px);filter:brightness(1.12)}
+    #joinRoomPanel .lanBackBtn{
+      border:1px solid rgba(219,234,254,.85);border-radius:10px;
+      box-shadow:0 7px 18px rgba(0,0,0,.38),inset 0 1px 0 #ffffff70;
+      font-weight:800;letter-spacing:.5px;transition:transform .15s,filter .15s;
+    }
+    #joinRoomPanel .lanBackBtn:active{transform:translateY(2px);filter:brightness(1.12)}
+    #joinRoomPanel .lanRoomsHeader{border-bottom-width:3px}
+    #joinRoomPanel .lanRoomRow{padding-top:1.3vh;padding-bottom:1.3vh}
+    @media(max-width:650px){
+      .menuHit{border-radius:13px;padding-inline:10px;gap:8px}
+      .menuPlay,.menuSolo,.menuSettings,.menuStats,.menuExit{width:31%;right:2%;height:10.2%}
+      .menuPlay{top:30.5%}.menuSolo{top:43.3%}.menuSettings{top:56.1%}.menuStats{top:68.9%}.menuExit{top:81.7%}
+      .refSettingRow{gap:5px}
+      .refClose{width:82%}
+      .refStart{width:86%}
+      #joinRoomPanel .lanPrivateBtn{min-width:135px}
+    }
+
   </style>
   <script>
     // اطلب الوضع الأفقي تلقائيًا، وأعد المحاولة بعد أول تفاعل لأن بعض المتصفحات تشترط ذلك.
