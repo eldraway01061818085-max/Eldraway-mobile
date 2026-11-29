@@ -2338,15 +2338,20 @@
         let remote = lanRemotePlayers.get(senderId);
         if (!remote) {
           const built = buildWarfareSoldier({ isZombie:false, isPlayer:false });
-          remote = { group: built.group, lastSeen: performance.now() };
+          remote = {
+            group: built.group,
+            target: new THREE.Vector3(),
+            targetRotation: 0,
+            lastSeen: performance.now()
+          };
           remote.group.scale.setScalar(1);
           scene.add(remote.group);
           lanRemotePlayers.set(senderId, remote);
         }
-        const x = Number(packet.x), y = Number(packet.y), z = Number(packet.z), rotation = Number(packet.rotation);
-        if (![x,y,z,rotation].every(Number.isFinite)) return;
-        remote.group.position.set(x, 0, z);
-        remote.group.rotation.y = rotation;
+        const x = Number(packet.x), z = Number(packet.z), rotation = Number(packet.rotation);
+        if (![x,z,rotation].every(Number.isFinite)) return;
+        remote.target.set(x, 0, z);
+        remote.targetRotation = rotation;
         remote.lastSeen = performance.now();
       }
       function updateLanPlayerSync(dt) {
@@ -2367,6 +2372,11 @@
         });
         const now = performance.now();
         for (const [id, remote] of lanRemotePlayers) {
+          // Smooth network snapshots instead of snapping remote avatars each packet.
+          remote.group.position.lerp(remote.target, 0.28);
+          let angleDelta = remote.targetRotation - remote.group.rotation.y;
+          angleDelta = Math.atan2(Math.sin(angleDelta), Math.cos(angleDelta));
+          remote.group.rotation.y += angleDelta * 0.28;
           if (now - remote.lastSeen > 12000) {
             scene.remove(remote.group);
             lanRemotePlayers.delete(id);
