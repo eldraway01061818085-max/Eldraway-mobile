@@ -1336,8 +1336,10 @@
       const camera = new THREE.PerspectiveCamera(72, d0.w / d0.h, 0.1, 350);
       camera.position.set(0, 2.2, 22);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, depth: true, stencil: false, powerPreference: 'high-performance', precision: 'highp' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(d0.w, d0.h, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1359,7 +1361,9 @@
       sunLight.position.set(36, 52, 28);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.set(2048, 2048);
-      const sc = 70;
+      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.bias = -0.00008;
+      const sc = 48;
       sunLight.shadow.camera.left = -sc;
       sunLight.shadow.camera.right = sc;
       sunLight.shadow.camera.top = sc;
@@ -1764,7 +1768,7 @@
         }
 
         // جسم وملابس ميدانية بطبقات أكثر نعومة
-        const torso = part(g, new THREE.CapsuleGeometry(0.43, 0.72, 5, 10), clothMat, [0, 1.48, 0], [1.08, 1.0, 0.72]);
+        const torso = part(g, new THREE.CapsuleGeometry(0.43, 0.72, 8, 18), clothMat, [0, 1.48, 0], [1.08, 1.0, 0.72]);
         const vest = part(g, new THREE.BoxGeometry(1.02, 0.88, 0.58), vestMat, [0, 1.57, 0.075]);
         part(g, new THREE.BoxGeometry(1.08, 0.12, 0.62), strapMat, [0, 1.96, 0.06]);
         part(g, new THREE.BoxGeometry(1.08, 0.12, 0.62), strapMat, [0, 1.18, 0.06]);
@@ -1779,14 +1783,14 @@
         part(g, new THREE.BoxGeometry(0.9, 0.12, 0.12), strapMat, [0, 1.05, 0.02]);
 
         // الرأس والرقبة والوجه
-        part(g, new THREE.CylinderGeometry(0.16, 0.18, 0.22, 12), skinMat, [0, 2.18, 0]);
-        const head = part(g, new THREE.SphereGeometry(0.34, 16, 12), skinMat, [0, 2.52, 0.015], [0.94, 1.12, 0.9]);
+        part(g, new THREE.CylinderGeometry(0.16, 0.18, 0.22, 24), skinMat, [0, 2.18, 0]);
+        const head = part(g, new THREE.SphereGeometry(0.34, 32, 24), skinMat, [0, 2.52, 0.015], [0.94, 1.12, 0.9]);
         part(g, new THREE.BoxGeometry(0.48, 0.12, 0.08), rubberMat, [0, 2.42, 0.30]);
         part(g, new THREE.BoxGeometry(0.11, 0.055, 0.045), rubberMat, [-0.13, 2.58, 0.31]);
         part(g, new THREE.BoxGeometry(0.11, 0.055, 0.045), rubberMat, [0.13, 2.58, 0.31]);
 
         // خوذة مستديرة مع حافة وحامل أمامي
-        part(g, new THREE.SphereGeometry(0.43, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), helmetMat, [0, 2.79, -0.015], [1.05, 0.82, 1.0]);
+        part(g, new THREE.SphereGeometry(0.43, 32, 22, 0, Math.PI * 2, 0, Math.PI * 0.62), helmetMat, [0, 2.79, -0.015], [1.05, 0.82, 1.0]);
         part(g, new THREE.BoxGeometry(0.88, 0.075, 0.24), helmetMat, [0, 2.68, 0.27]);
         part(g, new THREE.BoxGeometry(0.18, 0.15, 0.16), metalMat, [0, 2.98, 0.22]);
         part(g, new THREE.BoxGeometry(0.07, 0.18, 0.09), strapMat, [-0.43, 2.53, 0.02]);
@@ -1795,7 +1799,7 @@
         // الأرجل مع واقيات الركبة والأحذية
         const leftLeg = new THREE.Group();
         leftLeg.position.set(-0.27, 0.79, 0);
-        part(leftLeg, new THREE.CapsuleGeometry(0.19, 0.62, 4, 8), clothMat, [0, -0.31, 0], [1.0, 1.0, 1.05]);
+        part(leftLeg, new THREE.CapsuleGeometry(0.19, 0.62, 7, 14), clothMat, [0, -0.31, 0], [1.0, 1.0, 1.05]);
         part(leftLeg, new THREE.BoxGeometry(0.34, 0.25, 0.16), vestMat, [0, -0.48, 0.19]);
         part(leftLeg, new THREE.BoxGeometry(0.36, 0.11, 0.19), strapMat, [0, -0.49, 0.28]);
         part(leftLeg, new THREE.BoxGeometry(0.4, 0.23, 0.48), rubberMat, [0, -0.76, 0.07]);
@@ -1814,10 +1818,10 @@
         // أذرع بمفاصل وواقيات كتف وكوع وقفازات
         const leftArm = new THREE.Group();
         leftArm.position.set(-0.63, 1.91, 0.04);
-        part(leftArm, new THREE.CapsuleGeometry(0.145, 0.48, 4, 8), clothMat, [0, -0.30, 0], [1, 1.15, 1]);
-        part(leftArm, new THREE.SphereGeometry(0.19, 12, 10), vestMat, [0, -0.03, 0]);
-        part(leftArm, new THREE.SphereGeometry(0.15, 12, 10), vestMat, [0, -0.56, 0.02]);
-        part(leftArm, new THREE.SphereGeometry(0.16, 12, 10), rubberMat, [0, -0.72, 0.08]);
+        part(leftArm, new THREE.CapsuleGeometry(0.145, 0.48, 7, 14), clothMat, [0, -0.30, 0], [1, 1.15, 1]);
+        part(leftArm, new THREE.SphereGeometry(0.19, 20, 16), vestMat, [0, -0.03, 0]);
+        part(leftArm, new THREE.SphereGeometry(0.15, 20, 16), vestMat, [0, -0.56, 0.02]);
+        part(leftArm, new THREE.SphereGeometry(0.16, 20, 16), rubberMat, [0, -0.72, 0.08]);
         g.add(leftArm);
 
         const rightArm = new THREE.Group();
@@ -1832,7 +1836,7 @@
         const rifle = new THREE.Group();
         part(rifle, new THREE.BoxGeometry(0.14, 0.17, 0.62), metalMat, [0, 0, 0]);
         part(rifle, new THREE.BoxGeometry(0.13, 0.16, 0.31), strapMat, [0, -0.02, -0.43]);
-        part(rifle, new THREE.CylinderGeometry(0.025, 0.025, 0.48, 10), metalMat, [0, 0.02, 0.52], null, [Math.PI / 2, 0, 0]);
+        part(rifle, new THREE.CylinderGeometry(0.025, 0.025, 0.48, 20), metalMat, [0, 0.02, 0.52], null, [Math.PI / 2, 0, 0]);
         part(rifle, new THREE.BoxGeometry(0.08, 0.23, 0.13), strapMat, [0, -0.17, 0.05], null, [0.18, 0, 0]);
         part(rifle, new THREE.BoxGeometry(0.13, 0.09, 0.16), metalMat, [0, 0.13, 0.08]);
         rifle.position.set(0.02, 1.53, 0.56);
@@ -2097,14 +2101,15 @@
 
       function applyGraphics(level) {
         state.gfx = level;
-        const dpr = Math.min(window.devicePixelRatio || 1, level === 'low' ? 1.0 : (level === 'medium' ? 1.5 : 2.25));
+        const dpr = Math.min(window.devicePixelRatio || 1, level === 'low' ? 1.0 : (level === 'medium' ? 1.5 : 1.9));
         renderer.setPixelRatio(dpr);
         const shadowsOn = level !== 'low';
         renderer.shadowMap.enabled = shadowsOn;
         sunLight.castShadow = shadowsOn;
         sunLight.shadow.mapSize.set(level === 'high' ? 2048 : 1024, level === 'high' ? 2048 : 1024);
-        renderer.toneMappingExposure = level === 'low' ? 1.05 : (level === 'medium' ? 1.14 : 1.24);
-        scene.fog.density = level === 'low' ? 0.0085 : (level === 'medium' ? 0.006 : 0.0042);
+        sunLight.shadow.normalBias = level === 'high' ? 0.025 : 0.04;
+        renderer.toneMappingExposure = level === 'low' ? 1.05 : (level === 'medium' ? 1.16 : 1.3);
+        scene.fog.density = level === 'low' ? 0.0085 : (level === 'medium' ? 0.0055 : 0.0035);
       }
       applyGraphics('high');
 
