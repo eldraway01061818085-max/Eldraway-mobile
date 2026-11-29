@@ -2571,7 +2571,7 @@
         }
 
         if (activeMapRoot && activeMapRoot.userData.updateDesertDust) {
-          activeMapRoot.userData.updateDesertDust(Math.min(deltaTime || 0.016, 0.05));
+          activeMapRoot.userData.updateDesertDust(0.016);
         }
         renderer.render(scene, camera);
       }
