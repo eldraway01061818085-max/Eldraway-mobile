@@ -2478,7 +2478,25 @@
         const button = document.getElementById('createRoomConfirm');
         const status = document.querySelector('#createRoomPanel .roomStatus');
         if (lanHosting) {
-          status.textContent = 'الغرفة تعمل بالفعل على الشبكة المحلية.';
+          if (!activeRoomInfo?.isHost) return;
+          const payload = {
+            type:'matchStart',
+            map:activeRoomInfo.map || roomSelectedMap || 'desert',
+            bots:Number(activeRoomInfo.bots ?? document.getElementById('roomBotCount').value ?? 0),
+            mode:activeRoomInfo.mode || roomModes[roomModeIndex],
+            difficulty:activeRoomInfo.difficulty || roomDifficulties[roomDifficultyIndex],
+            minutes:Number(activeRoomInfo.minutes || roomTimes[roomTimeIndex] || 5)
+          };
+          try {
+            button.disabled = true;
+            button.textContent = 'STARTING...';
+            await window.EldrawayLAN.sendMessage({message:JSON.stringify(payload)});
+            launchLanMatch(payload);
+          } catch (error) {
+            status.textContent = error?.message || 'تعذر بدء المباراة. حاول مرة أخرى.';
+            button.disabled = false;
+            button.textContent = 'START MATCH';
+          }
           return;
         }
         if (!window.EldrawayLAN || typeof window.EldrawayLAN.startHost !== 'function') {
@@ -2496,8 +2514,9 @@
             playerName: playerName
           });
           lanHosting = true;
-          button.textContent = 'الغرفة تعمل';
-          openRoomLobby({
+          button.disabled = false;
+          button.textContent = 'START MATCH';
+          activeRoomInfo = {
             ...info,
             isHost:true,
             map:roomSelectedMap,
@@ -2506,7 +2525,11 @@
             difficulty:roomDifficulties[roomDifficultyIndex],
             minutes:roomTimes[roomTimeIndex],
             roster:[{name:playerName,role:'المضيف'}]
-          });
+          };
+          document.getElementById('roomLobbyCode').textContent = info.code || '------';
+          document.getElementById('roomLobbyIp').textContent = info.ip ? 'LAN: ' + info.ip : 'الغرفة المحلية جاهزة';
+          status.textContent = 'الغرفة اتعملت! استنى أصحابك ينضموا، واضغط START MATCH لما تكونوا جاهزين.';
+          renderCreateRoomPlayers(activeRoomInfo.roster);
         } catch (error) {
           status.textContent = error?.message || 'تعذر إنشاء الغرفة المحلية.';
           button.disabled = false;
